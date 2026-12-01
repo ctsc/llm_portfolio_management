@@ -1,6 +1,6 @@
 """Fail if the repository contains an em dash or the banned word for experimental conditions.
 
-Scans tracked text files (code, docs, config, prompts, llm_research). The `plans/` folder
+Scans tracked text files (code, docs, config, prompts, research). The `plans/` folder
 (plan files, PROGRESS.md, results.md) states or quotes the rules themselves and is excluded; so
 is this script, whose patterns would otherwise match. Also fails on "the researcher" or "the
 student" (PLAN3 rule 0.5) outside prompts/.

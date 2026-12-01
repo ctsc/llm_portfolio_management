@@ -217,7 +217,7 @@ active return, the weekly return minus the same strategy's Q0.
 - Minimum detectable effect `2.8 * sd / sqrt(T)` is printed for every main test; a gap below it is
   inconclusive, not evidence of no effect.
 
-Formulas and reasoning: `llm_research/05_evaluation_methodology.md` and
+Formulas and reasoning: `research/05_evaluation_methodology.md` and
 `06_evaluation_research_findings.md`.
 
 **Module map (`src/portstudy/eval/`).**

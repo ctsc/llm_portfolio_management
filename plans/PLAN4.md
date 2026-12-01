@@ -30,7 +30,7 @@ this plan has no manual phase. Since then the research changed in three ways tha
    five-day no-price liquidation (U2), the Friday 16:00 ET cutoff unchanged (A9), the
    `momentum_only` Kronos fallback (K3), confidence-only control portfolios for Robust and
    Resampled MVO (G19), and four skills files (B1).
-5. **Andalib answered on 2026-11-12** (`llm_research/09_arctic_process_and_model_facts.md` section G).
+5. **Andalib answered on 2026-11-12** (`research/09_arctic_process_and_model_facts.md` section G).
    The gateway passes `seed` through but outputs are not guaranteed identical, because requests
    are batched with other users'; the service has no changelog, so he suggested logging each
    response's `model` field, running a few fixed canary prompts every weekend, and measuring
@@ -67,9 +67,9 @@ in this plan. The docs and README were already rewritten on 2026-11-11 to the ta
 design, with "pending PLAN4 Phase N" notes where the code still differs.
 
 Read first, in this order:
-1. `llm_research/current_documents/Project_Proposal_IEEE.pdf` (current research; Evaluation section is the spec
+1. `research/current_documents/Project_Proposal_IEEE.pdf` (current research; Evaluation section is the spec
    for Phases 5 to 8).
-2. `llm_research/current_documents/ARCTIC_Resource_Request.pdf` (current compute request: gateway GPU hours only).
+2. `research/current_documents/ARCTIC_Resource_Request.pdf` (current compute request: gateway GPU hours only).
 3. Section 0.3 below (decision changes). The proposal was updated on 2026-11-17 (four skills
    files, 100 stocks, both API models, Sharpe net of the T-bill rate, every metric saved) and
    matches section 0.3; wherever a detail still differs, section 0.3 wins.
@@ -77,9 +77,9 @@ Read first, in this order:
    changed G8, G13, G14, G15, K2; it has the evidence and the experiment outputs).
 5. This file.
 
-Supporting notes: `llm_research/` in this repository (research notes, decisions, methodology,
-findings; `llm_research/09_arctic_process_and_model_facts.md` holds the ARCTIC gateway and model
-facts that Phase 3 depends on). `llm_research/05_evaluation_methodology.md` and `06_evaluation_research_findings.md` give
+Supporting notes: `research/` in this repository (research notes, decisions, methodology,
+findings; `research/09_arctic_process_and_model_facts.md` holds the ARCTIC gateway and model
+facts that Phase 3 depends on). `research/05_evaluation_methodology.md` and `06_evaluation_research_findings.md` give
 the formulas and reasoning behind every evaluation phase. Where this plan and those notes differ,
 this plan wins. All plans and the build log live in `plans/`.
 
@@ -108,14 +108,14 @@ never change a `DECISION` value except the ones section 0.3 changes). The most i
    and amend the unpushed commit if either fails. No force push, rebase, history rewrite,
    branches, tags or pull requests.
 4. **Uncommitted work already in the tree (from 2026-11-11), now in `C:\dev\portfoliomanagement`.** Carter's reorganization is not
-   committed yet: plan files, `PROGRESS.md` and `results.md` moved into `plans/`; `llm_research/`
+   committed yet: plan files, `PROGRESS.md` and `results.md` moved into `plans/`; `research/`
    added (research notes and `current_documents/` with the current proposal and ARCTIC request);
    `docs/proposals/`, `docs/arctic_setup.md` and `docs/arctic_gpu_request.md` deleted;
    `manualwork.md` rewritten as the single manual list; README and every doc rewritten to the target design with "pending PLAN4 Phase N" notes;
    `docs/desktop_setup.md` added; `scripts/kronos_smoke.py` added; `scripts/check_banned_words.py`
    skips `plans/`; `tests/unit/test_phase16_checklist.py` reads `plans/PROGRESS.md`. Keep all of it
-   and include it in the Phase 1 commit. `llm_research/11_correspondence.md` is gitignored (emails
-   stay local); never commit it or any other email text. Do not edit `llm_research/` except where a phase says so.
+   and include it in the Phase 1 commit. `research/11_correspondence.md` is gitignored (emails
+   stay local); never commit it or any other email text. Do not edit `research/` except where a phase says so.
 5. **Work autonomously.** Carter is not available during the build. Never stop to ask. When
    something is unclear, choose the option most consistent with the proposal and this plan, write
    it under `Choices made while unattended` in that phase's PROGRESS entry, and continue.
@@ -183,7 +183,7 @@ must show only `ctsc`, with no AI or co-author lines (rule 3 above).
 | N4 (new) | week-to-week integrity | Every week appends one row to `data/outputs/study_log.csv` (job states and durations, git commit, config and preregistration hashes, stock count, removals, flags, fallbacks, invalid rates, cost, backup verification). Weekly returns are measured Monday open to next Monday open (the same window as rank IC). `run_weekend.py` keeps Windows awake while it runs, survives VPN drops by pausing and retrying, checkpoints long jobs, and shows progress and projected finish against the Monday lock. |
 | G15 (new, changed by review 5) | gateway output handling | Per-model settings already exist (`llm.settings.<model>` and each model's `settings` in `config/models.yaml`), so this is config plus small code changes: Gemma 4 31B keeps `max_output_tokens: 300`; MiniMax M2.7 starts at 2,000 (it always thinks, the thinking counts toward the limit, and a too-small limit returns empty content with `finish_reason: length`). The request timeout becomes a per-model setting (MiniMax higher than the current fixed 180 s). The reasoning text is saved in each record. Every gateway request records prompt, completion and reasoning tokens, `finish_reason` and seconds. The parser already skips Gemma's `<\|channel>thought` marker because it takes the first JSON object in the text, so no strip rule is needed; a test pins that behavior. After the pilot the accepted `seed` and JSON-mode features are frozen in config, and a later rejection is a failure, not a silent change. |
 | G16 (new) | price feed | The Alpaca `feed` becomes a config key (`data.alpaca_feed`) that defaults to `sip` (consolidated) instead of the hard-coded `iex` (one small exchange, which distorts opens, closes and volume). The real-service smoke check confirms the bars come from the configured feed. If the free plan refuses SIP, yfinance becomes the price source and the choice is recorded in `study_log.csv`. |
-| G17 (new, revised 2026-11-12) | ARCTIC sizing basis | The request now uses about 300 to 8,000 input tokens per request, about 300 output tokens for Gemma and up to about 2,000 for MiniMax (reasoning counts as output, confirmed by Andalib), and estimated V100-equivalent costs of about 40 GPU-seconds per Gemma request and about 90 per MiniMax request (from model size and memory bandwidth, not measured): 1,820 GPU-hours estimated and 2,730 requested at 300 stocks, 607 and 910 at 100 stocks, with weekly token totals listed because metering is undecided. The timing tool (Phase 3) measures tokens and seconds per request on the gateway; the request and `llm_research/04_models_compute_arctic.md` are corrected from those numbers and from ARCTIC's metering answer. |
+| G17 (new, revised 2026-11-12) | ARCTIC sizing basis | The request now uses about 300 to 8,000 input tokens per request, about 300 output tokens for Gemma and up to about 2,000 for MiniMax (reasoning counts as output, confirmed by Andalib), and estimated V100-equivalent costs of about 40 GPU-seconds per Gemma request and about 90 per MiniMax request (from model size and memory bandwidth, not measured): 1,820 GPU-hours estimated and 2,730 requested at 300 stocks, 607 and 910 at 100 stocks, with weekly token totals listed because metering is undecided. The timing tool (Phase 3) measures tokens and seconds per request on the gateway; the request and `research/04_models_compute_arctic.md` are corrected from those numbers and from ARCTIC's metering answer. |
 | E7 (new, review 5) | neutral LLM view | The LLM view is centered on the Q0 forecast, not on the market prior: `q_L = mu_Q0 + IC_L * sigma * z_L`, where `mu_Q0` is that week's posterior mean with the baseline view only (equal to `pi` when the baseline view is dropped). `Omega_L` is unchanged (E1). A rating of 0 then leaves the posterior mean exactly equal to Q0's, so MVO and Top-K equal Q0 when the LLM says nothing. Replaces `q_L = pi + IC_L * sigma * z_L`. Review evidence: with every stock rated 0, the old formula moved 5% to 11% of the MVO, Robust and Top-K portfolios. |
 | G18 (new, review 5) | confidence-only counterfactual | For each source-week the evaluation also computes the posterior with the same LLM view uncertainty and `z_L = 0` (one linear solve from saved files, no optimizer). It gives the confidence-only tilt and posterior covariance used by G13 and reported next to the H2 signal test. |
 | S8 (new, review 5) | strategy sensitivity calibration | Before the freeze, Mean-CVaR's `lam` and a new `strategies.resampled.draw_scale` (the fraction of the posterior covariance the resampled means are drawn from, default 1.0) are set on the synthetic world at the study's universe size (100 stocks, B4) by a fixed rule (Phase 3B), so LLM views can move those two strategies. This replaces S4's fixed `lam = 1.0`. Carter confirms the values before the freeze; no real data is used. Review evidence: under noise ratings MVO moved 25% to 38% of the portfolio, Mean-CVaR and Resampled 1% to 3%. |
@@ -246,7 +246,7 @@ E6, K1, N1, N3, P1, S1 to S7, G1). A6 stays in the code for `views.ic_mode: trai
 | `src/portstudy/eval/factors.py` | ETF proxies, French loader, `daily_rf_from_snapshots` (reuse) |
 | `tests/unit/test_v2_phase*`, `test_v3_phase*`, `tests/integration/test_v2_phase11_shuffle.py`, `test_v2_phase12_arctic.py`, `tests/e2e/*`, `test_phase16_checklist.py` | Tests to delete or update |
 | `README.md`, `docs/*.md` | Rewritten on 2026-11-11 to the target design; their "pending PLAN4" notes are removed as each phase lands |
-| `plans/`, `llm_research/` | Plans and build log; research notes (read-only for Devin unless a phase says otherwise) |
+| `plans/`, `research/` | Plans and build log; research notes (read-only for Devin unless a phase says otherwise) |
 
 ### Existing coding conventions
 
@@ -290,7 +290,7 @@ E6, K1, N1, N3, P1, S1 to S7, G1). A6 stays in the code for `views.ic_mode: trai
 
 - Gateway behavior (rate limits, JSON-mode support, actual seconds and tokens per call) is
   unverified until Carter has a gateway key. Build for the documented behavior
-  (`llm_research/09_arctic_process_and_model_facts.md`, `13_litellm_gateway_reference.md`) and
+  (`research/09_arctic_process_and_model_facts.md`, `13_litellm_gateway_reference.md`) and
   leave the real checks to `manualwork.md` E.
 - Whether WSL can write `backup.rsync_target` into a OneDrive-synced folder is unverified; Phase 3
   adds a check and a documented non-OneDrive default.
@@ -414,10 +414,10 @@ Before touching any code, Devin checks that nothing was lost and records the res
 - `git -C C:\dev\portfoliomanagement fsck --no-dangling` reports no errors; `git log -1` is
   `44949aa` (or the commit Carter names); `git remote -v` lists `origin` (GitHub) and `gitlab`.
 - `git status --porcelain` shows exactly the uncommitted work listed in working rule 4 (the
-  reorganization into `plans/` and `llm_research/`, deleted `docs/proposals/`, rewritten docs,
+  reorganization into `plans/` and `research/`, deleted `docs/proposals/`, rewritten docs,
   `manualwork.md`, `scripts/kronos_smoke.py`, the `.gitignore` change) and nothing unexpected.
 - Gitignored local files that git cannot restore exist in the new folder:
-  `llm_research/11_correspondence.md`, anything under `data/` that existed in the old folder, and any
+  `research/11_correspondence.md`, anything under `data/` that existed in the old folder, and any
   `.env` file. Compare file counts and SHA-256 hashes of every non-ignored and ignored file (excluding
   `.venv`, `__pycache__`, `.mypy_cache`, `.ruff_cache`, `.pytest_cache`) between the old and new
   folders; list every difference.
@@ -662,7 +662,7 @@ anything is still a placeholder.
   (`deployment_id`, `gateway_version`), plus `x-litellm-model-group`,
   `x-litellm-attempted-fallbacks`, `x-litellm-attempted-retries`, `x-litellm-response-duration-ms`,
   `x-litellm-response-cost`, `x-litellm-call-id` and every `x-ratelimit-*` header when present
-  (header meanings in `llm_research/13_litellm_gateway_reference.md`). A response whose
+  (header meanings in `research/13_litellm_gateway_reference.md`). A response whose
   `x-litellm-attempted-fallbacks` is above 0, or whose `x-litellm-model-group` differs from the
   requested model, is an invalid answer with reason `gateway_fallback` (another deployment or model
   may have answered) and counts toward the 15% rule. Also save `usage` in full, including MiniMax's
@@ -1640,7 +1640,7 @@ Make README and docs describe the code exactly as it now is, with no "pending PL
 - `docs/build_decisions.md`: add the v4 entries (newest first).
 - Code comments: sweep `src/` and `scripts/` for stale mentions of ARCTIC jobs, Slurm, shuffles,
   CPU-hour budgets and small models; fix or remove them.
-- Do not move or rename anything in `plans/` or `llm_research/`.
+- Do not move or rename anything in `plans/` or `research/`.
 
 ### Implementation areas
 

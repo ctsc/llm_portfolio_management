@@ -22,7 +22,7 @@ SKIP_DIRS = {
     "htmlcov",
     "portstudy.egg-info",
 }
-SKIP_FILES = {Path(__file__).name}
+SKIP_FILES = {Path(__file__).name, ".env"}  # .env is the designated gitignored keys file
 
 PATTERNS = {
     "openai_key": re.compile(r"\bsk-[A-Za-z0-9_-]{20,}"),

@@ -37,8 +37,20 @@ def start(week_id: str, job: str) -> None:
         _LAST_WRITE.pop((week_id, job), None)
 
 
-def update(week_id: str, job: str, done: int, total: int, force: bool = False) -> None:
-    """Record progress; throttled to one write every MIN_INTERVAL_S unless done or forced."""
+def update(
+    week_id: str,
+    job: str,
+    done: int,
+    total: int,
+    force: bool = False,
+    stage: str | None = None,
+) -> None:
+    """Record progress; throttled to one write every MIN_INTERVAL_S unless done or forced.
+
+    `stage` is a free-form sub-step label (e.g. "chunk 2/5 · sample 3/20") for jobs
+    whose done/total granularity is too coarse to be useful; it is cleared by the
+    next update that does not pass one.
+    """
     key = (week_id, job)
     with _LOCK:
         now = time.monotonic()
@@ -53,10 +65,13 @@ def update(week_id: str, job: str, done: int, total: int, force: bool = False) -
             remaining = elapsed / done * (total - done)
             projected = (now_et() + dt.timedelta(seconds=remaining)).isoformat()
         data = read_progress(week_id)
-        data[job] = {
+        entry: dict[str, Any] = {
             "done": int(done),
             "total": int(total),
             "elapsed_s": round(elapsed, 3),
             "projected_finish": projected,
         }
+        if stage is not None:
+            entry["stage"] = stage
+        data[job] = entry
         write_json_atomic(data, progress_path(week_id))

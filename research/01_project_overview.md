@@ -86,7 +86,7 @@ the same period.
 
 - Code: `C:\dev\portfoliomanagement` (moved out of OneDrive on 2026-11-16; weekly runs use the WSL
   clone `~/pm`) (this research folder is
-  `llm_research/` inside it; plans are in `plans/`, code docs in `docs/`) (Python package
+  `research/` inside it; plans are in `plans/`, code docs in `docs/`) (Python package
   `portstudy`, Python 3.11). GitHub: `ctsc/llm_portfolio_management`.
 - Built by Devin from plan files (`PLAN.md`, `PLAN2.md`, `PLAN3.md`). Devin may commit and push,
   but history must show only Carter (`ctsc`), with no AI or co-author lines.

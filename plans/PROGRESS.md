@@ -916,7 +916,7 @@ gateway sustains about 20 requests in flight (PLAN2 phase 15 E confirms the real
 Built in `C:\dev\portfoliomanagement` on native Windows (Python 3.11.15 venv via `uv`, extras
 `dev` and `solvers`). Carter's instructions for this build (2026-11-17): PLAN4 is the only plan in
 force, push to GitHub (`origin master`) only, no long e2e or full-suite run after every phase
-(targeted tests per phase instead), `llm_research/` status sections may be updated.
+(targeted tests per phase instead), `research/` status sections may be updated.
 
 ### Step 0: repository migration check (passed)
 
@@ -927,7 +927,7 @@ force, push to GitHub (`origin master`) only, no long e2e or full-suite run afte
   `scripts/smoke_real_services.py`); all point at `plans/` and are kept.
 - Old folder (`portfoliomanagement_olddd`) against the new one, SHA-256 of every file outside
   `.git`, `.venv` and the caches: 204 old files, 205 new, 187 identical, none missing from the new
-  folder. One file exists only in the new folder (`llm_research/13_litellm_gateway_reference.md`)
+  folder. One file exists only in the new folder (`research/13_litellm_gateway_reference.md`)
   and 17 differ; every one of the 17 has a later modification time in the new folder (edits made
   after the move on 2026-11-16 and 2026-11-17). The gitignored correspondence files are present.
   `data/` is empty in both folders and neither has a `.env` file.
@@ -953,7 +953,7 @@ force, push to GitHub (`origin master`) only, no long e2e or full-suite run afte
 - Comments in `optimize/mean_variance.py` and `optimize/problem_cache.py` reworded.
 - `study.yaml` decisions: G6 deleted, S2 and G7 texts no longer mention the shuffle.
 - README, `docs/config_reference.md`, `docs/design.md`, `docs/desktop_setup.md`, `docs/runbook.md`:
-  the "until PLAN4 Phase 1" notes are removed. `llm_research/05_evaluation_methodology.md` code
+  the "until PLAN4 Phase 1" notes are removed. `research/05_evaluation_methodology.md` code
   status updated.
 - The 2026-11-11 reorganization (working rule 4) is part of this commit.
 
@@ -1014,7 +1014,7 @@ force, push to GitHub (`origin master`) only, no long e2e or full-suite run afte
 - CI workflows: no reference to the deleted scripts.
 - README, `docs/config_reference.md`, `docs/design.md`, `docs/runbook.md`: the "PLAN4 Phase 2"
   notes are removed and the outage and retry steps are described as built.
-  `llm_research/10_open_items_and_next_steps.md` points at this file for build status.
+  `research/10_open_items_and_next_steps.md` points at this file for build status.
 - Synthetic caches from earlier runs are invalid (the run registry hash changed); no live week has
   run.
 
@@ -1124,7 +1124,7 @@ force, push to GitHub (`origin master`) only, no long e2e or full-suite run afte
   "pending PLAN4 Phase 3" notes are replaced by what was built. `manualwork.md` C2 mentions
   `confirmed: true`.
 - Carter's 2026-11-17 edits made during this phase (gateway dollar budget in N7: `plans/PLAN4.md`,
-  `manualwork.md`, `docs/open_questions.md`, `llm_research/09_arctic_process_and_model_facts.md`)
+  `manualwork.md`, `docs/open_questions.md`, `research/09_arctic_process_and_model_facts.md`)
   are included in this commit unchanged; the code for them belongs to Phase 3A.
 
 ### UNVERIFIED items added (need a real service)
@@ -1655,7 +1655,7 @@ force, push to GitHub (`origin master`) only, no long e2e or full-suite run afte
   the `ml` and `stats` extras and `kronos_smoke.py`.
 - `docs/config_reference.md`, `docs/open_questions.md`: stale notes removed; G22 marked built.
 - `docs/build_decisions.md`: v4 entries added, newest first.
-- `llm_research/03` and `10`: status lines updated (E7 and A8 built; phase status).
+- `research/03` and `10`: status lines updated (E7 and A8 built; phase status).
 
 ### Differences from PLAN4 recorded here
 
@@ -1759,3 +1759,35 @@ override `lam` 0.1 and `draw_scale` 0.025; set `view_sensitivity_min_tracking_er
 stocks with a real past week; confirm the WSL keep-awake helper and clock check on the desktop;
 plus the live-readiness items above (real prompt files, Kronos pin, API prices and snapshot ids,
 live dates, keys, universe file, the first French factor download).
+
+## 2026-11-27: API-models-only mode (post-v4 config change)
+
+Context: the LiteLLM UI at litellm.rs.gsu.edu loops between `/ui/login/` and `/ui/?login=success`
+after login in every browser (server-side issue; reported to Andalib). Carter decided to proceed
+with the two API models only and revisit the gateway models later.
+
+Changes:
+- `config/models.yaml`: `gemma-4-31b` and `minimax-m2.7` set `enabled: false` (kept registered;
+  gateway list prices from Andalib/Suranga recorded in the same file for when they return).
+- `src/portstudy/pipeline/preflight.py`: the gateway reachability probe and the WSL clock-skew
+  check now run only when an enabled model has `provider: litellm`; the `ARCTIC_LITELLM_API_KEY`
+  requirement was already conditional on enabled providers.
+- `manualwork.md` rewritten: checkbox format, ARCTIC/LiteLLM items collected in a deferred
+  Section G, active path (API keys, desktop, research content, checks, freeze/pilot/live) first.
+- `research/02_decisions_log.md`: new "Model set (2026-11-27)" row under Scope and models.
+- `research/09_arctic_process_and_model_facts.md` section G: Andalib/Suranga answers of
+  2026-11-27 (key creation unblocked, $100 limit, per-token prices, token-to-dollar metering
+  separate from Elpis GPU hours, spend headers, ARCTIC acknowledgement requirement).
+- `STUDY_GUIDE.md`: em dashes replaced with hyphens (repo banned-word check failed on the
+  file added in 996d102; pre-existing breakage, fixed here).
+
+Tests updated: `test_model_registry_loads` (enabled set is now the two API models),
+`test_live_ready_real_repo_lists_every_known_failure` (no ARCTIC key or VPN failure while the
+gateway models are disabled), the `ready_setup` fixture re-enables the LiteLLM specs so the
+gateway probe/clock-check paths stay covered, and a new
+`test_live_ready_api_only_models_skip_gateway_checks` covers the API-only path.
+
+Known gaps while gateway models are off (accepted for now): the G20 repeat check and G21
+canaries cover gateway models only, so `pilot_repeatability.csv` and `canary_baseline.csv`
+will be empty; the LiteLLM dollar budget check does not run (the API budget guard in
+`llm/cost.py` still applies); `arctic.*` usage columns in the study log will be zero.

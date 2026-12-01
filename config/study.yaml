@@ -16,7 +16,7 @@ timing:
   cutoff_time_et: "16:00"
   lock_deadline_time_et: "09:00"  # Monday, 30 minutes before the open
   pilot_week: null                # ISO week id of the pilot, excluded from results
-  live_start_week: null           # DECISION(A2): first live week is the week after the pilot passes
+  live_start_week: "2026-W50"      # PROVISIONAL (dry run): first live week is the week after the pilot passes; set real dates before freeze
   live_end_date: null             # DECISION(A3): set by Carter before the freeze
 
 data:
@@ -62,7 +62,7 @@ synthetic:
   world_dir: data/synthetic
 
 baseline:
-  forecaster: stub                # stub | kronos
+  forecaster: kronos               # stub | kronos
   on_kronos_failure: momentum_only  # DECISION(K3): hold | momentum_only
   momentum_lookbacks:
     long: 252
@@ -70,7 +70,7 @@ baseline:
     medium: 63
     short: 21
   kronos:
-    repo_commit: UNPINNED         # Carter pins the vendor/kronos commit in PLAN2 phase 15 C
+    repo_commit: 67b630e67f6a18c9e9be918d9b4337c960db1e9a  # Kronos master HEAD pinned 2026-11-27; never change after the freeze
     model_id: NeoQuasar/Kronos-base
     tokenizer_id: NeoQuasar/Kronos-Tokenizer-base
     context_candles: 252
@@ -219,6 +219,7 @@ arctic:                           # DECISION(N7): usage tracking; the run never 
 backup:
   keep_zips: true
   master_tables: [llm_scores, trades, daily_values, weekly_ic, fallback_log, cost_log]
+  rsync_target: /mnt/c/Users/carte/portstudy_backups  # outside WSL home; J9 probes writability
 
 decisions:
   - id: D1

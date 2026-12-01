@@ -182,7 +182,14 @@ class LlmProvider(abc.ABC):
 
 
 def make_custom_id(model: str, config_id: str, week_id: str, ticker: str) -> str:
-    return f"{model}__{config_id}__{week_id}__{ticker}"
+    # Anthropic batch custom_ids must match ^[a-zA-Z0-9_-]{1,64}$; model ids like
+    # "claude-haiku-5.5" and tickers like "BRK.B" carry dots, so sanitize each segment.
+    def clean(s: str) -> str:
+        return "".join(
+            c if (c.isascii() and (c.isalnum() or c in "_-")) else "_" for c in s
+        )
+
+    return "__".join(clean(s) for s in (model, config_id, week_id, ticker))
 
 
 def split_custom_id(custom_id: str) -> tuple[str, str, str, str]:

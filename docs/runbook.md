@@ -149,7 +149,7 @@ placebo control, deflated Sharpe), controls vs HRP and equal weight, portfolio m
 tie-band sensitivity, view sensitivity (G13), model-change sensitivity and repeat agreement,
 data integrity, study log summary, and how to read a null. Every table is also a CSV;
 `all_metrics.csv` holds every metric for every unit, and the run fails if a pair is missing.
-Formulas: `llm_research/05_evaluation_methodology.md`.
+Formulas: `research/05_evaluation_methodology.md`.
 
 ## Where to look (decision N6)
 

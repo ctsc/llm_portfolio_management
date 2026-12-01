@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
-import os
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -204,15 +203,6 @@ def alpaca_check(
     )
 
 
-def load_dotenv(path: Path = Path(".env")) -> None:
-    if not path.exists():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if "=" in line and not line.strip().startswith("#"):
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-
-
 def timed(name: str, fn: Callable[[], str]) -> None:
     start = time.perf_counter()
     try:
@@ -236,6 +226,8 @@ def main() -> None:
         help="send N rating requests per enabled gateway model and write gateway_timing.csv",
     )
     args = parser.parse_args()
+    from portstudy.dotenv import load_dotenv
+
     load_dotenv()
     cfg = load_study_config()
     registry = load_model_registry()

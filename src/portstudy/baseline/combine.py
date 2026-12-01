@@ -82,7 +82,9 @@ def build_baseline(
 
         fc.checkpoint_dir = week_output_dir(week_id) / "kronos_chunks"
         progress.start(week_id, "J2")
-        fc.progress = lambda done, total: progress.update(week_id, "J2", done, total)
+        fc.progress = lambda done, total, stage=None: progress.update(
+            week_id, "J2", done, total, stage=stage
+        )
     kc = cfg.baseline.kronos
     data = ohlcv_by_ticker(snapshot, tickers, kc.context_candles)
     kronos_fallback = False

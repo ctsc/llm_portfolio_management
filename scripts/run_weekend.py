@@ -218,6 +218,9 @@ def main(argv: list[str] | None = None) -> int:
         help="do not start the WSL helper that keeps Windows from sleeping",
     )
     args = parser.parse_args(argv)
+    from portstudy.dotenv import load_dotenv
+
+    load_dotenv()
     if args.from_job not in STEP_ORDER or args.until_job not in STEP_ORDER:
         parser.error(f"--from/--until must be one of {STEP_ORDER}")
 

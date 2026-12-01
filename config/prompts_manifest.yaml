@@ -9,40 +9,40 @@ configurations:
   enabled: true
 - id: placebo
   kind: placebo
-  file: prompts/placebo/placebo_PLACEHOLDER_v0.md
-  version: v0
-  sha256: ba63df48e91703bf628460bb731dc5bd9f89e55225bf0adfcf304fd926b7019c
+  file: prompts/placebo/placebo_v2.md
+  version: v2
+  sha256: e9d92cb8c5c95030a9ceebfc31a5a44d7f901444589f4523c98a65cf0de08d64
   enabled: true
   matches: skills_mean
-  hashed_version: v0
+  hashed_version: v2
 - id: skills_1
   kind: skills
-  file: prompts/skills/skills_1_PLACEHOLDER_v0.md
-  version: v0
-  sha256: 9c1dfe285970a520293aa0de244623a11fe32d2ac10bc40e903a3c2c20ba53c2
+  file: prompts/skills/skills_1_v1.md
+  version: v1
+  sha256: f8b1d69d6a2f3e9233db0cbaa889f1f107acfdb428bd47bb5432c99904620908
   enabled: true
-  hashed_version: v0
+  hashed_version: v1
 - id: skills_2
   kind: skills
-  file: prompts/skills/skills_2_PLACEHOLDER_v0.md
-  version: v0
-  sha256: a98699b4d70fd3b800cf636f12244942a129008621d09d5421938bc8de571db2
+  file: prompts/skills/skills_2_v2.md
+  version: v2
+  sha256: 2a95ea2370d213340cbb0d3c95153de332df764ceaab962507eb44e222c411e6
   enabled: true
-  hashed_version: v0
+  hashed_version: v2
 - id: skills_3
   kind: skills
-  file: prompts/skills/skills_3_PLACEHOLDER_v0.md
-  version: v0
-  sha256: d56229cfe2d850326a5bee8f0c3f7f3528eef6e8d87a8c94e296051243db4475
+  file: prompts/skills/skills_3_v1.md
+  version: v1
+  sha256: d300d190efc967ae1ae53dd54fc646d75396da5a76a22d23f17fdcd79dab73ee
   enabled: true
-  hashed_version: v0
+  hashed_version: v1
 - id: skills_4
   kind: skills
-  file: prompts/skills/skills_4_PLACEHOLDER_v0.md
-  version: v0
-  sha256: 8c56a01da025f15dc3a9db0687625415bd7ee4386a88f6fd0372abd52cc85ed2
+  file: prompts/skills/skills_4_v1.md
+  version: v1
+  sha256: d180c0d09116dea4b852cae1ebadae672bc8af00f1f0d6c6e9845b7adaf6b673
   enabled: true
-  hashed_version: v0
+  hashed_version: v1
 - id: skills_5
   kind: skills
   file: prompts/skills/skills_5_PLACEHOLDER_v0.md

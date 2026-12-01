@@ -1,5 +1,6 @@
-# Model registry. DECISION(D1). Prices are per million tokens in USD and are placeholders
-# until Carter confirms them (manualwork.md C; scripts/estimate_cost.py reads them).
+# Model registry. DECISION(D1). API prices verified against provider pricing pages 2026-11-27
+# (short-context tier; prompts stay far below the 100K/272K thresholds). Neither provider exposes
+# dated snapshots, so snapshot_id pins the alias and the verified date is in the comment (D5).
 # `provider` selects the LlmProvider implementation; `stub` is used for every test.
 models:
   - id: gemma-4-31b
@@ -7,47 +8,49 @@ models:
     kind: open_weight
     provider: litellm
     provider_model: google/gemma-4-31B-it
-    enabled: true
+    enabled: false  # paused 2026-11-27: LiteLLM UI unreachable; re-enable when the gateway works
     serving: gateway
     settings: {max_output_tokens: 300, request_timeout_seconds: 180}
-    price: {input_per_m: 0.0, cached_input_per_m: 0.0, output_per_m: 0.0, batch_discount: 0.0}
+    # ARCTIC gateway list price per million tokens (Andalib/Suranga, 2026-11-27; may change).
+    price: {input_per_m: 0.10, cached_input_per_m: 0.0, output_per_m: 0.10, batch_discount: 0.0}
   - id: minimax-m2.7
     display_name: MiniMax M2.7
     kind: open_weight
     provider: litellm
     provider_model: MiniMaxAI/MiniMax-M2.7
-    enabled: true
+    enabled: false  # paused 2026-11-27: LiteLLM UI unreachable; re-enable when the gateway works
     serving: gateway
     # MiniMax always thinks and its reasoning counts toward the limit; both values are
     # starting points until measured with --time-gateway (DECISION(G15)).
     settings: {max_output_tokens: 2000, request_timeout_seconds: 600}
-    price: {input_per_m: 0.0, cached_input_per_m: 0.0, output_per_m: 0.0, batch_discount: 0.0}
+    # ARCTIC gateway list price per million tokens; reasoning counts as output (2026-11-27).
+    price: {input_per_m: 0.30, cached_input_per_m: 0.0, output_per_m: 1.20, batch_discount: 0.0}
   - id: claude-haiku-5.5
     display_name: Claude Haiku 5.5
     kind: api
     provider: anthropic_batch
     provider_model: claude-haiku-5-5
-    snapshot_id: null
+    snapshot_id: claude-haiku-5-5  # no dated snapshots; alias verified 2026-11-27
     enabled: true
     price:
-      input_per_m: 1.00
-      cached_input_per_m: 0.10
-      output_per_m: 5.00
+      input_per_m: 0.10
+      cached_input_per_m: 0.01
+      output_per_m: 0.50
       batch_discount: 0.50
-      confirmed: false  # set true when the real prices are entered (manualwork.md C2)
+      confirmed: true  # platform.claude.com pricing, <=100K prompts, 2026-11-27
   - id: gpt-6-luna
     display_name: GPT-6 Luna
     kind: api
     provider: openai_batch
     provider_model: gpt-6-luna
-    snapshot_id: null
+    snapshot_id: gpt-6-luna  # no dated snapshots; alias verified 2026-11-27 (created 2026-09)
     enabled: true
     price:
-      input_per_m: 1.00
-      cached_input_per_m: 0.25
-      output_per_m: 4.00
+      input_per_m: 0.10
+      cached_input_per_m: 0.01
+      output_per_m: 0.50
       batch_discount: 0.50
-      confirmed: false  # set true when the real prices are entered (manualwork.md C2)
+      confirmed: true  # developers.openai.com pricing, short context, 2026-11-27
 
 # Stub models used by tests and the synthetic run. They mirror the shape of the real registry.
 stub_models:

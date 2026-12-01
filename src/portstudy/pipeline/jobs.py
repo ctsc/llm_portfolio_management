@@ -494,16 +494,33 @@ def J4_open_weight_infer(ctx: RunContext, week_id: str) -> JobStatus:
 
 def J5_api_collect(ctx: RunContext, week_id: str) -> JobStatus:
     def fn() -> dict[str, Any]:
+        from portstudy.pipeline import progress
+
         runner = _week_runner(ctx, week_id)
         out: dict[str, Any] = {}
         pending = False
+        done_batches = 0
+        total_batches = 0
+        parts: list[str] = []
         for model in ctx.api_models():
             runner.collect_api(model)
             states = runner.poll_api(model)
             out[model] = states
+            d = sum(1 for s in states.values() if s == "done")
+            done_batches += d
+            total_batches += len(states)
+            parts.append(f"{model} {d}/{len(states)}")
             if any(s not in ("done",) for s in states.values()):
                 pending = True
         out["pending"] = pending
+        progress.update(
+            week_id,
+            "J5",
+            done_batches,
+            total_batches,
+            force=True,
+            stage="batches: " + " · ".join(parts),
+        )
         return out
 
     return run_job(week_id, "J5", _llm_inputs(ctx, week_id), fn, force=True, pending_ok=True)

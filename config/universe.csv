@@ -1,0 +1,101 @@
+ticker,name,sector,rank_in_sector,avg_dollar_volume,version
+META,Meta Platforms,Communication Services,1,14271365934.5,v1
+GOOGL,Alphabet Inc. (Class A),Communication Services,2,10243277813.5,v1
+GOOG,Alphabet Inc. (Class C),Communication Services,3,6607216260.81,v1
+NFLX,Netflix,Communication Services,4,2656854848.85,v1
+APP,AppLovin,Communication Services,5,1616148849.86,v1
+VZ,Verizon,Communication Services,6,1110426657.1,v1
+T,AT&T,Communication Services,7,1055886638.79,v1
+DIS,Walt Disney Company (The),Communication Services,8,1014006545.87,v1
+TMUS,T-Mobile US,Communication Services,9,938621967.696,v1
+TSLA,"Tesla, Inc.",Consumer Discretionary,1,13977643403.7,v1
+AMZN,Amazon,Consumer Discretionary,2,10653009661.1,v1
+HD,Home Depot (The),Consumer Discretionary,3,1601793311.46,v1
+MCD,McDonald's,Consumer Discretionary,4,1446284778.49,v1
+BKNG,Booking Holdings,Consumer Discretionary,5,1257636488.46,v1
+NKE,"Nike, Inc.",Consumer Discretionary,6,1208020135.93,v1
+TJX,TJX Companies,Consumer Discretionary,7,1082537403.97,v1
+DASH,DoorDash,Consumer Discretionary,8,874070962.747,v1
+SBUX,Starbucks,Consumer Discretionary,9,834656736.712,v1
+WMT,Walmart,Consumer Staples,1,2606853117.44,v1
+COST,Costco,Consumer Staples,2,2371910402.68,v1
+KO,Coca-Cola Company (The),Consumer Staples,3,1622989765.3,v1
+PG,Procter & Gamble,Consumer Staples,4,1463720898.17,v1
+PEP,PepsiCo,Consumer Staples,5,1314276972.84,v1
+PM,Philip Morris International,Consumer Staples,6,962747873.442,v1
+TGT,Target Corporation,Consumer Staples,7,634003801.469,v1
+KMB,Kimberly-Clark,Consumer Staples,8,600055103.364,v1
+MO,Altria,Consumer Staples,9,586915859.505,v1
+XOM,ExxonMobil,Energy,1,2300074949.82,v1
+CVX,Chevron Corporation,Energy,2,1840661367.68,v1
+VLO,Valero Energy,Energy,3,1236095999.75,v1
+MPC,Marathon Petroleum,Energy,4,1037742781.87,v1
+COP,ConocoPhillips,Energy,5,916751943.563,v1
+PSX,Phillips 66,Energy,6,821660967.73,v1
+SLB,Schlumberger,Energy,7,620113115.874,v1
+OXY,Occidental Petroleum,Energy,8,567365787.811,v1
+WMB,Williams Companies,Energy,9,564484131.76,v1
+BRK.B,Berkshire Hathaway,Financials,1,2571572307.68,v1
+V,Visa Inc.,Financials,2,2566616337.09,v1
+JPM,JPMorgan Chase,Financials,3,2533190600.3,v1
+GS,Goldman Sachs,Financials,4,2082971451.71,v1
+HOOD,Robinhood Markets,Financials,5,2073733909.59,v1
+BAC,Bank of America,Financials,6,2052614205.16,v1
+MA,Mastercard,Financials,7,1824256297.78,v1
+COIN,Coinbase,Financials,8,1455135089.55,v1
+C,Citigroup,Financials,9,1239238718.27,v1
+LLY,Lilly (Eli),Health Care,1,3371733997.93,v1
+MRNA,Moderna,Health Care,2,2929609763.82,v1
+UNH,UnitedHealth Group,Health Care,3,2385138172.03,v1
+JNJ,Johnson & Johnson,Health Care,4,1992560651.39,v1
+MDT,Medtronic,Health Care,5,1580407120.48,v1
+TMO,Thermo Fisher Scientific,Health Care,6,1476533358.88,v1
+MRK,Merck & Co.,Health Care,7,1417616679.24,v1
+ABBV,AbbVie,Health Care,8,1402865894.56,v1
+AMGN,Amgen,Health Care,9,1243140660.02,v1
+BE,Bloom Energy,Industrials,1,3870686756.32,v1
+GEV,GE Vernova,Industrials,2,2723557994.71,v1
+CAT,Caterpillar Inc.,Industrials,3,2136582668.57,v1
+BA,Boeing,Industrials,4,1555046198.47,v1
+GE,GE Aerospace,Industrials,5,1480137909.83,v1
+VRT,Vertiv,Industrials,6,1475496956.87,v1
+UBER,Uber,Industrials,7,1255879110.02,v1
+ETN,Eaton Corporation,Industrials,8,1013816915.86,v1
+RTX,RTX Corporation,Industrials,9,913372867.07,v1
+NVDA,Nvidia,Information Technology,1,35153704551.2,v1
+MU,Micron Technology,Information Technology,2,26137478233.9,v1
+AMD,Advanced Micro Devices,Information Technology,3,15549910933,v1
+AAPL,Apple Inc.,Information Technology,4,15006539902.5,v1
+SNDK,Sandisk,Information Technology,5,13510256590.5,v1
+MSFT,Microsoft,Information Technology,6,12468820937.6,v1
+INTC,Intel,Information Technology,7,10425374671.7,v1
+AVGO,Broadcom,Information Technology,8,9178613259.92,v1
+MRVL,Marvell Technology,Information Technology,9,4993212796.18,v1
+ORCL,Oracle Corporation,Information Technology,10,4726135420.53,v1
+LIN,Linde plc,Materials,1,1051996205.76,v1
+FCX,Freeport-McMoRan,Materials,2,829593242.851,v1
+NEM,Newmont,Materials,3,783001733.481,v1
+SHW,Sherwin-Williams,Materials,4,618793222.892,v1
+CRH,CRH plc,Materials,5,469401890.48,v1
+MLM,Martin Marietta Materials,Materials,6,436742591.712,v1
+ECL,Ecolab,Materials,7,410155599.484,v1
+NUE,Nucor,Materials,8,348097092.275,v1
+VMC,Vulcan Materials Company,Materials,9,319206568.968,v1
+WELL,Welltower,Real Estate,1,663013323.476,v1
+EQIX,Equinix,Real Estate,2,596371908.862,v1
+AMT,American Tower,Real Estate,3,528952379.61,v1
+PLD,Prologis,Real Estate,4,489466388.571,v1
+O,Realty Income,Real Estate,5,442124040.646,v1
+DLR,Digital Realty,Real Estate,6,398650031.327,v1
+CCI,Crown Castle,Real Estate,7,356198183.384,v1
+VMRK,Vivmark Residential,Real Estate,8,337301493.564,v1
+VTR,Ventas,Real Estate,9,321324617.95,v1
+CEG,Constellation Energy,Utilities,1,1016863338.21,v1
+NEE,NextEra Energy,Utilities,2,992643990.537,v1
+VST,Vistra Corp.,Utilities,3,889399869.896,v1
+SO,Southern Company,Utilities,4,629218595.925,v1
+DUK,Duke Energy,Utilities,5,535854747.113,v1
+XEL,Xcel Energy,Utilities,6,533824946.488,v1
+AEP,American Electric Power,Utilities,7,475247841.788,v1
+PCG,PG&E Corporation,Utilities,8,440440096.959,v1
+EXC,Exelon,Utilities,9,353205457.928,v1

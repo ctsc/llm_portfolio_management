@@ -59,12 +59,15 @@ def test_config_rejects_bad_decision_status(tmp_path: Path) -> None:
 
 def test_model_registry_loads(model_registry: ModelRegistry) -> None:
     enabled = model_registry.enabled()
-    assert {m.id for m in enabled} >= {
+    assert {m.id for m in enabled} == {"claude-haiku-5.5", "gpt-6-luna"}
+    # The LiteLLM gateway models stay registered but paused (2026-11-27).
+    assert {m.id for m in model_registry.models} == {
         "gemma-4-31b",
         "minimax-m2.7",
         "claude-haiku-5.5",
         "gpt-6-luna",
     }
+    assert not {m.id for m in enabled} & {"gemma-4-31b", "minimax-m2.7"}
     stubs = model_registry.enabled(synthetic=True)
     assert len(stubs) == 4
     assert all(m.provider == "stub" for m in stubs)

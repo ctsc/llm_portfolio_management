@@ -2,7 +2,7 @@
 
 MS Computer Science research project, Georgia State University. Carter Tierney, advised by Dr. Parag Tamhankar. LLM calls: GSU ARCTIC's LiteLLM gateway. Everything else: Carter's desktop (WSL2).
 
-This repository is the system behind a controlled study of how large language model (LLM) views change the results of different quantitative portfolio optimization strategies. The data, the quant baseline, the Ledoit-Wolf covariance, the way views are built, and the guardrails are held fixed, so only the LLM's ratings and the strategy change. Each LLM rates every stock as a range (low, most likely, high) using a bare prompt, one of four specialized skills files, or a placebo (filler text the same length as a skills file). These ratings become Black-Litterman views that steer five fixed strategies, and each strategy is compared with its own quant-baseline-only version, which ranks stocks on momentum plus a pretrained forecasting model. A weekly evaluation tracks the rank information coefficient (IC) and portfolio returns over a live run to find which strategies the LLM helps or hurts the most, and why. The research proposal and the ARCTIC resource request are in `llm_research/current_documents/`; the research notes, methodology and findings are in `llm_research/`; the build plans are in `plans/`.
+This repository is the system behind a controlled study of how large language model (LLM) views change the results of different quantitative portfolio optimization strategies. The data, the quant baseline, the Ledoit-Wolf covariance, the way views are built, and the guardrails are held fixed, so only the LLM's ratings and the strategy change. Each LLM rates every stock as a range (low, most likely, high) using a bare prompt, one of four specialized skills files, or a placebo (filler text the same length as a skills file). These ratings become Black-Litterman views that steer five fixed strategies, and each strategy is compared with its own quant-baseline-only version, which ranks stocks on momentum plus a pretrained forecasting model. A weekly evaluation tracks the rank information coefficient (IC) and portfolio returns over a live run to find which strategies the LLM helps or hurts the most, and why. The research proposal and the ARCTIC resource request are in `research/current_documents/`; the research notes, methodology and findings are in `research/`; the build plans are in `plans/`.
 
 ## Research questions
 
@@ -150,7 +150,7 @@ No failure is silent and every fallback is labeled in the data.
 | J1, J6, J8, J9 | desktop | minutes |
 | Final evaluation | desktop | minutes |
 
-ARCTIC allocation (granted 2026-11-16): the default startup allocation of 1,000 GPU service units (plus CPU units the study does not use), so the study uses 100 stocks. ARCTIC request (revised 2026-11-12): GPU time for the gateway LLM calls only (2,730 GPU-hours for 300 stocks, 910 for 100), no ARCTIC compute jobs or storage. The per-request figures behind it (about 40 V100-equivalent GPU-seconds per Gemma request and 90 per MiniMax request, whose reasoning counts as output) are estimates, and how gateway requests convert into GPU service units is not yet known (`llm_research/09_arctic_process_and_model_facts.md`). Desktop benchmark details: `docs/desktop_setup.md` and `llm_research/04_models_compute_arctic.md`.
+ARCTIC allocation (granted 2026-11-16): the default startup allocation of 1,000 GPU service units (plus CPU units the study does not use), so the study uses 100 stocks. ARCTIC request (revised 2026-11-12): GPU time for the gateway LLM calls only (2,730 GPU-hours for 300 stocks, 910 for 100), no ARCTIC compute jobs or storage. The per-request figures behind it (about 40 V100-equivalent GPU-seconds per Gemma request and 90 per MiniMax request, whose reasoning counts as output) are estimates, and how gateway requests convert into GPU service units is not yet known (`research/09_arctic_process_and_model_facts.md`). Desktop benchmark details: `docs/desktop_setup.md` and `research/04_models_compute_arctic.md`.
 
 ## Quick start
 
@@ -220,7 +220,7 @@ scripts/                run_weekend.py and the utilities above
 tests/                  unit/  integration/  e2e/
 docs/                   code docs: design, runbook, desktop setup, weekend checklist, config
                         reference, open questions, build decisions, GitHub and GitLab setup
-llm_research/           research notes, methodology, findings, references, correspondence;
+research/           research notes, methodology, findings, references, correspondence;
                         current_documents/ holds the current proposal and ARCTIC request
 data/                   (gitignored) ledger/ snapshots/ outputs/ logs/ portfolios/ backups/
 plans/                  PLAN.md, PLAN2.md, PLAN3.md, PLAN4.md (the current plan), PROGRESS.md (build
@@ -247,16 +247,16 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit tests and the reposi
 
 ## Project status
 
-- **Built and tested.** v1, v2 phases 1 to 14, the review fixes from `plans/results.md`, and PLAN3 phases 1 to 6, each recorded in `plans/PROGRESS.md`.
-- **In progress: `plans/PLAN4.md` Phases 1 to 11** (Phases 1 to 3B are done; Phase 3B added the neutral LLM view, the confidence-only controls and the S8 calibration; Phase 3A added open-to-open weekly returns, the large-move and crash-removal rules, the stop and no-price fixes, the study log, event timeline, fallback ledger, audit, ARCTIC usage tracking, canaries and the kill-safe resume; Phase 3 added Kronos chunking, the gateway output and error handling, the consolidated price feed and the live-readiness preflight. Phases 1 and 2: the retired G6 test, the ARCTIC job scripts, the fallback server path and the small-model entries are removed; see `plans/PROGRESS.md`). Still to build: desktop runtime (Kronos chunking, live-readiness checks, lock file), the new evaluation and report, docs recheck, and end-to-end verification.
-- **Manual work: `manualwork.md`** (Carter, the only manual list): emails to Parag and Andalib, gateway key and VPN, desktop setup, API keys and budget, skills and placebo texts, stock list, preregistration, smoke tests, the pilot, the `frozen-v4` tag.
-- **Not yet verified against live services** (`UNVERIFIED` in config and code): gateway JSON mode, seed support, rate limits and real seconds per request; whether MiniMax needs an output-token override; Kronos per-path sampling and its chunked GPU time.
+- **Built and tested.** v1, v2 phases 1 to 14, the review fixes from `plans/results.md`, PLAN3 phases 1 to 6, and all of `plans/PLAN4.md` Phases 1 to 11, each recorded in `plans/PROGRESS.md` (484 default tests plus 3 slow; full suite verified end to end).
+- **Model set (2026-11-27): API models only for now.** `gemma-4-31b` and `minimax-m2.7` are `enabled: false` in `config/models.yaml` because the LiteLLM UI is in a login redirect loop; the study proceeds with `claude-haiku-5.5` and `gpt-6-luna`. The gateway entries, prices and all ARCTIC steps are kept and deferred in `manualwork.md` Section G.
+- **Manual work: `manualwork.md`** (Carter, the only manual list, with checkboxes): API keys and budget, desktop setup, skills and placebo texts, stock list, preregistration, smoke tests, the pilot, the `frozen-v4` tag; ARCTIC/LiteLLM items deferred to Section G.
+- **Not yet verified against live services** (`UNVERIFIED` in config and code): gateway JSON mode, seed support, rate limits and real seconds per request; whether MiniMax needs an output-token override; Kronos per-path sampling and its chunked GPU time; the real Anthropic and OpenAI batch endpoints.
 
 ## Documentation
 
 | File | Contents |
 |---|---|
-| `llm_research/` | Research notes: overview, decisions, pipeline and methods, compute and ARCTIC, evaluation methodology and findings, dropped methods, literature, correspondence; `current_documents/` has the current proposal and ARCTIC request |
+| `research/` | Research notes: overview, decisions, pipeline and methods, compute and ARCTIC, evaluation methodology and findings, dropped methods, literature, correspondence; `current_documents/` has the current proposal and ARCTIC request |
 | `plans/PLAN4.md` | The current build plan (Devin) |
 | `manualwork.md` | Every manual step Carter has to do, in one file |
 | `plans/PLAN.md`, `PLAN2.md`, `PLAN3.md` | Earlier build plans (PLAN2 section 0.3 still holds the unchanged decision values) |

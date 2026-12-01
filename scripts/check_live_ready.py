@@ -40,6 +40,9 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="accept the current config as the new frozen baseline; NOTE is required",
     )
+    from portstudy.dotenv import load_dotenv
+
+    load_dotenv()
     args = parser.parse_args(argv)
 
     root = repo_root()

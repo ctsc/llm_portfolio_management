@@ -19,7 +19,7 @@ gives the decision id (see `docs/open_questions.md`) where one applies; code tag
 | `ARCTIC_LITELLM_API_KEY` | Bearer key for the ARCTIC LiteLLM gateway (`llm.gateway.base_url`); never logged. |
 | `PORTSTUDY_E2E_DIGEST_FILE` | Tests only: where the e2e suite writes its output digest. |
 
-Keys go in a `.env` file outside the repository (`~/.env` inside WSL, mode 600; `docs/desktop_setup.md`); `scripts/smoke_real_services.py` loads it and `check_secrets.py` fails on any key committed by mistake.
+Keys go in a `.env` file: `.env` in the repository root (gitignored) and/or `~/.env` inside WSL (mode 600; `docs/desktop_setup.md`). `portstudy.dotenv.load_dotenv()` reads the repo file first, then the home file, filling only variables that are not already set; `run_weekend.py`, `check_live_ready.py`, the `portstudy` CLI and `scripts/smoke_real_services.py` all call it. `check_secrets.py` fails on any key committed by mistake.
 
 ## study.yaml
 

@@ -114,7 +114,7 @@ class KronosForecaster(ForecastProvider):
         # Phase 3A checkpoints: J2 sets a folder; a finished chunk's (k, k_sd) is saved there and
         # a rerun skips it. Seeds are per (sample, chunk), so skipping a chunk changes nothing else.
         self.checkpoint_dir: Path | None = None
-        self.progress: Callable[[int, int], None] | None = None
+        self.progress: Callable[..., None] | None = None
 
     def _checkpoint_path(
         self,
@@ -289,9 +289,18 @@ class KronosForecaster(ForecastProvider):
                     chunk_rng = chunk_seed(seed, 0, chunk_index)
                     torch.manual_seed(chunk_rng)
                     np.random.seed(chunk_rng)
-                    for ticker, frame, x_stamp, y_stamp in zip(
-                        chunk, chunk_frames, chunk_x, chunk_y
+                    for ti, (ticker, frame, x_stamp, y_stamp) in enumerate(
+                        zip(chunk, chunk_frames, chunk_x, chunk_y)
                     ):
+                        if self.progress is not None:
+                            self.progress(
+                                chunk_index,
+                                n_chunks,
+                                stage=(
+                                    f"chunk {chunk_index + 1}/{n_chunks} · "
+                                    f"ticker {ti + 1}/{len(chunk)} ({ticker})"
+                                ),
+                            )
                         sample_paths = path_method(
                             frame,
                             x_stamp,
@@ -311,6 +320,16 @@ class KronosForecaster(ForecastProvider):
                         paths_by_ticker[ticker].extend(sample_paths)
                 else:
                     for sample_index in range(n_samples):
+                        if self.progress is not None:
+                            self.progress(
+                                chunk_index,
+                                n_chunks,
+                                stage=(
+                                    f"chunk {chunk_index + 1}/{n_chunks} · "
+                                    f"sample {sample_index + 1}/{n_samples} · "
+                                    f"{len(chunk)} tickers"
+                                ),
+                            )
                         chunk_rng = chunk_seed(seed, sample_index, chunk_index)
                         torch.manual_seed(chunk_rng)
                         np.random.seed(chunk_rng)

@@ -112,7 +112,7 @@ What these facts change in the study (each is in PLAN4):
 ## G. Andalib's answers (2026-11-12)
 
 From his reply to the seven questions (full text in the gitignored
-`llm_research/correspondence/andalib_reply_2026-11-12.md`).
+`research/correspondence.md`).
 
 | Topic | Answer |
 |---|---|
@@ -136,7 +136,7 @@ Follow-ups from Andalib (2026-11-12 to 2026-11-16):
 | Model versions | The gateway returns no model version or `system_fingerprint`; `/v1/models` lists names only. Each response has the `model` field, an `x-litellm-model-id` header (the gateway's deployment ID; may change when a model is reconfigured, but will not catch every change) and an `x-litellm-version` header (gateway software version). `/v1/model/info` has an `updated_at` per model that changes when gateway settings are edited, not when the model server behind it changes, and also for changes that do not affect outputs, such as pricing. He still recommends the canaries. |
 | VPN | GSU IT help desk: help@gsu.edu or 404-413-HELP (4357). |
 
-Andalib, 2026-11-17 (summary in the gitignored `llm_research/correspondence/andalib_reply_2026-11-17.md`):
+Andalib, 2026-11-17 (summary in the gitignored `research/correspondence.md`):
 
 | Topic | Answer |
 |---|---|
@@ -167,15 +167,27 @@ send the key through 1Password" process):
 2. Be on an approved ARCTIC project in Elpis (done).
 3. Sign in once at https://litellm.rs.gsu.edu/ui with the GSU campus ID and password so the account
    exists.
-4. Parag creates the project in the LiteLLM UI and adds Carter (Andalib, 2026-11-17). Open a Hydra
-   ticket requesting LiteLLM access, naming the project and the models; ARCTIC staff confirm. Once
-   per project. (Carter's Hydra login fails; reset the GSU password first.)
-5. Create the key: sign in at https://litellm.rs.gsu.edu/ui, Virtual Keys, "+ Create New Key",
-   Team = the project, a descriptive name, Models left empty (all project models) or only the ones
-   needed, "Create Key", and copy it at once (shown only once) into a password manager.
-6. One key per tool or script, so one can be replaced without breaking the others; regenerate a key
+4. Create the key: Virtual Keys, "+ Create New Key", Team = the project, a descriptive name,
+   Models left empty (all project models) or only the ones needed, "Create Key", and copy it at
+   once (shown only once) into a password manager. (The earlier Parag-creates-project and
+   Hydra-ticket steps were skipped on 2026-11-27: Carter can create keys himself. As of
+   2026-11-27 the UI itself loops on login; see the table below and `manualwork.md` Section G.)
+5. One key per tool or script, so one can be replaced without breaking the others; regenerate a key
    on the Virtual Keys page if it may have leaked. Keep keys out of code and repositories. The wiki
-   loads the key as `LITELLM_API_KEY`; this repository reads `ARCTIC_LITELLM_API_KEY` from `~/.env`.
+   loads the key as `LITELLM_API_KEY`; this repository reads `ARCTIC_LITELLM_API_KEY` from `.env`.
+
+Andalib and Suranga, 2026-11-27 (after Carter's IT help desk and LiteLLM questions):
+
+| Topic | Answer |
+|---|---|
+| Hydra / LiteLLM project | No longer needed: Carter can now see "Create New Key" in the LiteLLM UI, so the Parag-project and Hydra-ticket steps are skipped. |
+| Dollar limit | Raised from about $10 to $100 by Suranga. $100 is not a hard cap for the whole study; run the pilot and early weeks inside it, share early results, and ARCTIC can raise it further. |
+| Metering | The gateway tracks usage in LiteLLM by tokens converted to dollars at a set price per token. This is separate from the 1,000 GPU / 10,000 CPU service units in Elpis, which meter Slurm jobs; the two cannot be converted into each other. The GPU hours do not pay for gateway calls. |
+| Prices (per million tokens, may change) | Gemma 4 31B: $0.10 input, $0.10 output. MiniMax M2.7: $0.30 input, $1.20 output (reasoning tokens count as output). |
+| Spend tracking | Each response carries `x-litellm-response-cost` (that call's cost) and `x-litellm-key-spend` (the key's running total). |
+| $100 estimate | With 300 to 8,000 input tokens and ~300 (Gemma) / up to 2,000 (MiniMax) output tokens per request: about $2 to $4 per weekend at 100 stocks, so $100 covers all 24 weeks; about $5 to $12 per weekend at 300 stocks. MiniMax output dominates the cost. |
+| Cost recovery | The service is free for now but ARCTIC may introduce cost recovery as it scales; worth including AI compute in funding applications. |
+| Acknowledgement | ARCTIC must be acknowledged in any papers or presentations that use it: https://arcwiki.rs.gsu.edu/en/policy/acknowledge |
 
 What it changed: temperature 0 confirmed (D4), the pilot repeat check (G20), weekly model checks
 and canaries (G21), the revised request numbers (G17), the Elpis submission and VPN steps in

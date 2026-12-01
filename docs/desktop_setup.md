@@ -18,6 +18,10 @@ NVIDIA RTX 3050 with 6 GB, WSL2 Ubuntu, CUDA visible inside WSL.
   `chmod` and editable installs ("Operation not permitted"), so `pip install -e` and `git clone`
   fail there. The Windows copy of the repository now lives at `C:\dev\portfoliomanagement`, outside
   OneDrive (`manualwork.md` 0.1); the working checkout for runs is still the WSL clone in `~/pm`.
+- If WSL has no network at all (curl to anything times out) while the GSU VPN (Cisco AnyConnect)
+  is connected, the VPN is blocking WSL's NAT traffic. Fix (verified 2026-11-27): create
+  `C:\Users\carte\.wslconfig` with `[wsl2]` and `networkingMode=mirrored`, then `wsl --shutdown`
+  and reopen Ubuntu. Mirrored mode shares the Windows network stack, so the VPN tunnel covers WSL.
 
 ## One-time setup
 
@@ -79,7 +83,7 @@ desktop yet (`manualwork.md` B3).
 
 ## Keys and network
 
-Keys live in `~/.env` inside WSL (mode 600), never in the repository:
+Keys live in `.env` in the repository root (gitignored) or `~/.env` inside WSL (mode 600), never committed; `run_weekend.py`, `check_live_ready.py`, the `portstudy` CLI and the smoke script all load both files (`portstudy.dotenv.load_dotenv()`, repo file first):
 
 ```
 ARCTIC_LITELLM_API_KEY=...
@@ -91,12 +95,13 @@ FINNHUB_API_KEY=...
 FRED_API_KEY=...
 ```
 
-ARCTIC key: the project is approved in Elpis (2026-11-16). On the GSU network or VPN, sign in once at
-https://litellm.rs.gsu.edu/ui with your campus ID, ask ARCTIC (Andalib) to add you to the
-project's team on the service (the wiki also lists a Hydra ticket), then create your own keys there (Virtual Keys, "+ Create New Key", Team =
-the project). A key is shown only once; save it in your password manager. Use one key per tool.
-See `llm_research/09_arctic_process_and_model_facts.md` for the access route and what ARCTIC logs. The gateway is an alpha service and needs the
-GSU network or VPN. Check it without a key:
+ARCTIC key (deferred, `manualwork.md` Section G): the project is approved in Elpis (2026-11-16)
+and Carter can create keys himself in the LiteLLM UI (Virtual Keys, "+ Create New Key", Team =
+the project; the Parag-project and Hydra steps were skipped on 2026-11-27). As of 2026-11-27 the
+UI loops on login, so no key exists yet. When it works: a key is shown only once, save it in your
+password manager, use one key per tool (`portstudy-weekend` and `portstudy-dev`). See
+`research/09_arctic_process_and_model_facts.md` for the access route and what ARCTIC logs. The
+gateway is an alpha service and needs the GSU network or VPN. Check it without a key:
 
 ```bash
 curl -sS https://litellm.rs.gsu.edu/health/liveliness

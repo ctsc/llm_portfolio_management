@@ -35,7 +35,7 @@ def fetch(folder: Path, force: bool = False, get=httpx.get) -> dict[str, str]:  
     for key, name in FILES.items():
         response = get(BASE + name, timeout=60.0, follow_redirects=True)
         response.raise_for_status()
-        tmp = folder / f".{name}.part"
+        tmp = folder / f".{name}.part.zip"  # suffix must stay .zip for read_french_daily
         tmp.write_bytes(response.content)
         last = max(read_french_daily(tmp).index).isoformat()
         old = meta.get(key, {}).get("last_date")

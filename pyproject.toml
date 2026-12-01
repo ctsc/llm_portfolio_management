@@ -63,6 +63,7 @@ ignore = ["B008", "B905"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E501"]
+"scripts/dashboard.py" = ["E501"]  # embedded HTML/CSS/JS template lines
 
 [tool.mypy]
 python_version = "3.11"

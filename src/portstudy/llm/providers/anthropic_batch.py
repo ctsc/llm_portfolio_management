@@ -60,7 +60,8 @@ class AnthropicBatchProvider(LlmProvider):
         return {
             "model": self.provider_model,
             "max_tokens": settings.max_output_tokens,
-            "temperature": settings.temperature,
+            # claude-haiku-5-5 rejects the temperature parameter (400 "deprecated for this
+            # model", verified 2026-11-27); D4's temperature 0 applies only where accepted.
             "system": [
                 {
                     "type": "text",

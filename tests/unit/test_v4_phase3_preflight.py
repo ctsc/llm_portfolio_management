@@ -344,7 +344,6 @@ def test_live_ready_real_repo_lists_every_known_failure(data_dir: Path) -> None:
     assert "forecaster is stub" in text
     assert "live_end_date" in text and "pilot_week" in text
     for key in (
-        "ARCTIC_LITELLM_API_KEY",
         "ANTHROPIC_API_KEY",
         "OPENAI_API_KEY",
         "ALPACA_API_KEY_ID",
@@ -357,7 +356,10 @@ def test_live_ready_real_repo_lists_every_known_failure(data_dir: Path) -> None:
     assert "price.confirmed false" in text
     assert "vendor/kronos" in text
     assert "universe file" in text
-    assert "GSU VPN" in text
+    # The gateway models are disabled in models.yaml (2026-11-27), so the gateway probe,
+    # the clock check and the ARCTIC key are not required.
+    assert "ARCTIC_LITELLM_API_KEY" not in text
+    assert "GSU VPN" not in text
     assert set(report.markers) == {"TBD", "UNVERIFIED", "UNPINNED"}
 
 
@@ -404,6 +406,10 @@ def ready_setup(
                     "price": spec.price.model_copy(update={"confirmed": True}),
                 }
             )
+        elif spec.provider == "litellm":
+            # The fixture covers the gateway probe and clock check even while the real
+            # registry has the LiteLLM models paused.
+            spec = spec.model_copy(update={"enabled": True})
         models.append(spec)
     registry = ModelRegistry(models=models, stub_models=model_registry.stub_models)
 
@@ -561,6 +567,37 @@ def test_run_weekend_skip_preflight_proceeds(
     monkeypatch.setattr(rw, "live_ready", _boom)
     assert rw.main(["--week", "2026-W05", "--from", "J3", "--skip-preflight"]) == 0
     assert calls[0] == "catch_up" and "J3" in calls
+
+
+def test_live_ready_api_only_models_skip_gateway_checks(
+    ready_setup: dict[str, object],
+) -> None:
+    """With every LiteLLM model disabled the gateway probe, clock check and ARCTIC key
+    are not required (models.yaml paused the gateway models on 2026-11-27)."""
+    registry = ready_setup["registry"]
+    assert isinstance(registry, ModelRegistry)
+    api_only = ModelRegistry(
+        models=[
+            spec if spec.provider != "litellm" else spec.model_copy(update={"enabled": False})
+            for spec in registry.models
+        ],
+        stub_models=registry.stub_models,
+    )
+    env = {k: v for k, v in ready_setup["env"].items() if k != "ARCTIC_LITELLM_API_KEY"}  # type: ignore[union-attr]
+    report = live_ready(
+        ready_setup["cfg"],  # type: ignore[arg-type]
+        api_only,
+        ready_setup["manifest"],  # type: ignore[arg-type]
+        root=ready_setup["root"],  # type: ignore[arg-type]
+        env=env,
+        now=dt.datetime(2026, 1, 10, tzinfo=dt.UTC),
+        week_id="2026-W10",
+        gateway_probe=lambda _u: "timed out",
+        disk_free_gb=lambda _p: 100.0,
+        gpu_free_gb=lambda: 8.0,
+        clock_skew_s=lambda _u: 9999.0,
+    )
+    assert report.failures == [], report.failures
 
 
 def test_clock_skew_beyond_two_minutes_fails(ready_setup: dict[str, object]) -> None:

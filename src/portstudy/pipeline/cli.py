@@ -348,6 +348,9 @@ def closeout_cmd(
 
 
 def main() -> None:
+    from portstudy.dotenv import load_dotenv
+
+    load_dotenv()
     app()
 
 

@@ -1,13 +1,25 @@
 # LLM research knowledge base
 
-Last updated: 2026-11-17. Carter Tierney's research notes, kept here so findings and decisions
+Last updated: 2026-11-27. Carter Tierney's research notes, kept here so findings and decisions
 survive chat compaction. Everything in this folder reflects the current plan unless a section is
 labeled as dropped, superseded or history.
 
-## Current project status (2026-11-11)
+## Current project status (updated 2026-11-27)
 
 - Study: "Specialized LLM Skills Across Fixed Quantitative Portfolio Optimization Strategies" (MS
   project, advisor Dr. Parag Tamhankar).
+- **API models only for now (2026-11-27):** the LiteLLM UI at litellm.rs.gsu.edu loops on login in
+  every browser, so `gemma-4-31b` and `minimax-m2.7` are `enabled: false` in `config/models.yaml`
+  (kept, not deleted). The study proceeds with `claude-haiku-5.5` and `gpt-6-luna`; all ARCTIC
+  steps are deferred in `manualwork.md` Section G. ARCTIC approved the allocation (1,000 GPU /
+  10,000 CPU service units) and raised the gateway limit to $100 on 2026-11-27, so the gateway
+  path stays open.
+- PLAN4 Phases 1 to 11 are built, tested and pushed (`plans/PROGRESS.md`, "v4 complete").
+- Next: Carter's manual work in `manualwork.md` (API keys and prices, desktop setup, skills files,
+  universe, preregistration freeze, smoke tests, pilot), then the live run.
+
+### Earlier status notes (history)
+
 - Research proposal and ARCTIC request updated after Parag's feedback (copies in
   `current_documents/`).
 - ARCTIC allocation (granted 2026-11-16): the default startup allocation of 1,000 GPU and 10,000 CPU service units, so the study uses 100 stocks. ARCTIC request (revised 2026-11-12): GPU hours for gateway LLM calls only (2,730 for 300 stocks, or
@@ -37,7 +49,7 @@ labeled as dropped, superseded or history.
 
 ## Where things live in the repository
 
-- `llm_research/` (this folder): research, design reasoning, methodology, findings, references,
+- `research/` (this folder): research, design reasoning, methodology, findings, references,
   decisions, correspondence, and the current proposal and ARCTIC request.
 - `docs/`: documentation for the code base (design, desktop setup, runbook, weekend checklist,
   config reference, decision table).
@@ -59,7 +71,8 @@ labeled as dropped, superseded or history.
 | `09_arctic_process_and_model_facts.md` | ARCTIC access routes, allocation caps and windows, document rules, gateway facts, both model cards, what is still unknown, sources |
 | `13_litellm_gateway_reference.md` | LiteLLM docs link (https://docs.litellm.ai/docs/) and the user-side facts: keys, limits, errors, response headers, reasoning, fallbacks |
 | `10_open_items_and_next_steps.md` | Short summary; Devin's work is `plans/PLAN4.md`, Carter's is `manualwork.md` |
-| `11_correspondence.md` | Parag's feedback, the reply draft, Andalib status |
+| `14_defense_references.md` | Defense, slide design, statistics and reproducibility sources with verification status; top 15 reading list is in `DEFENSE_GUIDE.md` |
+| `correspondence.md` | GITIGNORED: Parag's feedback, the reply, the full Andalib thread (drafts and verbatim replies), the Elpis packet, the approval, the IT help desk exchange and the 2026-11-27 answers |
 | `12_ai_hallucination_research.md` | The earlier hallucination research (dropped 2026-10-20) |
 | `current_documents/` | Current `ARCTIC_Resource_Request` and `Project_Proposal_IEEE` (PDF and LaTeX). No older versions |
 

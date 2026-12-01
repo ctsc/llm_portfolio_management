@@ -144,7 +144,7 @@ batch; MiniMax writes up to about 2,000 tokens). At 300 stocks each model gets 2
 week: about 560 GPU-hours for Gemma and 1,260 for MiniMax over 24 weeks, 1,820 in total. The
 request adds about 50% for failed calls, retries, test and check calls (the pilot repeat check is
 about 1,200 requests, canaries about 20 per weekend), and a longer live run. Working in
-`llm_research/correspondence/andalib_reply_2026-11-12.md` section E (gitignored).
+`research/correspondence.md (gitignored).
 
 History of this sizing: the first version (2026-11-10) used 40 GPU-seconds for every request and
 300 output tokens, giving 1,120 estimated and 1,700 requested at 300 stocks (373 and 600 at 100).

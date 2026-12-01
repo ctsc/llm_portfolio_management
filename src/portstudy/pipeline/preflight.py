@@ -249,18 +249,21 @@ def live_ready(
             f"batch_size {cfg.baseline.kronos.batch_size} needs"
         )
 
-    # Gateway reachability (skipped only via --skip-network, which passes a no-op probe).
-    error = probe(cfg.llm.gateway.base_url)
-    if error:
-        failures.append(f"gateway URL does not answer; is the GSU VPN on? ({error})")
+    # Gateway reachability and clock check apply only while a LiteLLM model is enabled
+    # (skipped via --skip-network, which passes a no-op probe).
+    uses_gateway = any(spec.provider == "litellm" for spec in enabled)
+    if uses_gateway:
+        error = probe(cfg.llm.gateway.base_url)
+        if error:
+            failures.append(f"gateway URL does not answer; is the GSU VPN on? ({error})")
 
-    # Clock check: WSL2's clock can drift after sleep, and the lock deadline depends on it.
-    skew = skew_probe(cfg.llm.gateway.base_url)
-    if skew is not None and abs(skew) > MAX_CLOCK_SKEW_S:
-        failures.append(
-            f"local clock differs from the gateway's Date header by {skew:+.0f} s "
-            f"(limit {MAX_CLOCK_SKEW_S:.0f} s); fix it in WSL with `sudo hwclock -s`"
-        )
+        # Clock check: WSL2's clock can drift after sleep, and the lock deadline depends on it.
+        skew = skew_probe(cfg.llm.gateway.base_url)
+        if skew is not None and abs(skew) > MAX_CLOCK_SKEW_S:
+            failures.append(
+                f"local clock differs from the gateway's Date header by {skew:+.0f} s "
+                f"(limit {MAX_CLOCK_SKEW_S:.0f} s); fix it in WSL with `sudo hwclock -s`"
+            )
 
     # Universe file (C8).
     u_path = root / cfg.universe.universe_file
