@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -12,6 +13,8 @@ import yaml
 from portstudy.config import StudyConfig
 from portstudy.data.snapshot import read_snapshot
 from portstudy.llm.prompts import (
+    PromptConfiguration,
+    PromptManifest,
     assemble_prompt,
     clear_token_counters,
     load_manifest,
@@ -73,8 +76,13 @@ def test_prefix_hash_changes_when_file_changes(
         REPO_ROOT / "config" / "prompts_manifest.yaml", root / "config" / "prompts_manifest.yaml"
     )
     monkeypatch.setenv("PORTSTUDY_ROOT", str(root))
-    before = assemble_prompt("skills_1", ROW_A, "x", study_config, load_manifest())
-    skills_file = root / "prompts" / "skills" / "skills_1_PLACEHOLDER_v0.md"
+    man = load_manifest()
+    config = man.get("skills_1")
+    assert config.file is not None
+    skills_file = root / config.file
+    old_version = config.version
+    new_version = re.sub(r"v\d+", lambda m: f"v{int(m.group(0)[1:]) + 1}", old_version, count=1)
+    before = assemble_prompt("skills_1", ROW_A, "x", study_config, man)
     skills_file.write_text(
         skills_file.read_text(encoding="utf-8") + "\nextra line\n", encoding="utf-8"
     )
@@ -83,7 +91,7 @@ def test_prefix_hash_changes_when_file_changes(
     assert before.prompt_file_sha256 != after.prompt_file_sha256
     # The manifest check fails on the unversioned edit, and --write refuses it.
     problems = refresh_manifest.check_manifest(root / "config" / "prompts_manifest.yaml")
-    assert any("changed but version is still v0" in p for p in problems)
+    assert any(f"changed but version is still {old_version}" in p for p in problems)
     assert (
         refresh_manifest.main(
             ["--write", "--manifest", str(root / "config" / "prompts_manifest.yaml")]
@@ -91,13 +99,13 @@ def test_prefix_hash_changes_when_file_changes(
         == 1
     )
     # After a version bump (file renamed and manifest updated) the write succeeds.
-    new_file = skills_file.with_name("skills_1_PLACEHOLDER_v1.md")
+    new_file = skills_file.with_name(skills_file.name.replace(old_version, new_version))
     skills_file.rename(new_file)
     raw = yaml.safe_load((root / "config" / "prompts_manifest.yaml").read_text(encoding="utf-8"))
     for c in raw["configurations"]:
         if c["id"] == "skills_1":
-            c["file"] = "prompts/skills/skills_1_PLACEHOLDER_v1.md"
-            c["version"] = "v1"
+            c["file"] = new_file.relative_to(root).as_posix()
+            c["version"] = new_version
     (root / "config" / "prompts_manifest.yaml").write_text(yaml.safe_dump(raw), encoding="utf-8")
     assert (
         refresh_manifest.main(
@@ -112,19 +120,31 @@ def test_repo_manifest_is_current() -> None:
     assert refresh_manifest.check_manifest(REPO_ROOT / "config" / "prompts_manifest.yaml") == []
 
 
-def test_placebo_length_check_with_mock_tokenizers(study_config: StudyConfig) -> None:
-    man = load_manifest()
+def test_placebo_length_check_with_mock_tokenizers(
+    study_config: StudyConfig, monkeypatch: pytest.MonkeyPatch
+) -> None:
     clear_token_counters()
     try:
         register_token_counter("mock-a", lambda t: len(t.split()))
         assert token_count("one two three", "mock-a") == 3
         assert token_count("abcdefgh", "unknown-model") == 2
-        problems = check_placebo_length.check_lengths(
-            0.05, 0.02, 6000, ["mock-a", "fallback-model"], man
+
+        counts = {"skill-a.md": 100, "skill-b.md": 108, "placebo.md": 104}
+        manifest = PromptManifest(
+            configurations=[
+                PromptConfiguration(id="skill-a", kind="skills", file="skill-a.md"),
+                PromptConfiguration(id="skill-b", kind="skills", file="skill-b.md"),
+                PromptConfiguration(
+                    id="placebo", kind="placebo", file="placebo.md", matches="skills_mean"
+                ),
+            ]
         )
+        monkeypatch.setattr(check_placebo_length, "read_prompt_file", lambda path: path)
+        register_token_counter("mock-a", lambda text: counts[text])
+        problems = check_placebo_length.check_lengths(0.05, 0.02, 6000, ["mock-a"], manifest)
         assert problems == [], problems
-        # A tiny cap makes the skills file fail for every tokenizer.
-        problems = check_placebo_length.check_lengths(0.05, 0.02, 10, ["mock-a"], man)
+        # A tiny cap makes every file fail.
+        problems = check_placebo_length.check_lengths(0.05, 0.02, 10, ["mock-a"], manifest)
         assert any("cap is 10" in p for p in problems)
     finally:
         clear_token_counters()
