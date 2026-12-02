@@ -123,7 +123,11 @@ def peak_memory_mb() -> float:
             return float("nan")
         info = psutil.Process().memory_info()
         return float(getattr(info, "peak_wset", info.rss)) / 1024.0**2
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+    getrusage = getattr(resource, "getrusage", None)
+    usage_self = getattr(resource, "RUSAGE_SELF", None)
+    if getrusage is None or usage_self is None:
+        return float("nan")
+    return float(getrusage(usage_self).ru_maxrss) / 1024.0
 
 
 def benchmark_table(

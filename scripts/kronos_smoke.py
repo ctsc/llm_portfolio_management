@@ -71,11 +71,22 @@ def main() -> int:
     print(f"stocks={a.n_stocks}  samples={a.n_samples}  batch_size={cfg.batch_size}")
     print(f"rows={len(out)}  nan_k={int(out['k'].isna().sum())}")
     for stats in fc.last_chunk_stats:
+        chunk_index = stats["chunk_index"]
+        n_chunks = stats["n_chunks"]
+        n_tickers = stats["n_tickers"]
+        seconds = stats["seconds"]
         peak = stats["peak_gpu_mb"]
-        peak_text = f"{peak:.0f} MB" if isinstance(peak, float) else "n/a"
+        if not (
+            isinstance(chunk_index, int)
+            and isinstance(n_chunks, int)
+            and isinstance(n_tickers, int)
+            and isinstance(seconds, (int, float))
+        ):
+            continue
+        peak_text = f"{peak:.0f} MB" if isinstance(peak, (int, float)) else "n/a"
         print(
-            f"chunk {stats['chunk_index'] + 1}/{stats['n_chunks']}: "
-            f"{stats['n_tickers']} tickers in {stats['seconds']:.1f}s, peak_gpu={peak_text}"
+            f"chunk {chunk_index + 1}/{n_chunks}: "
+            f"{n_tickers} tickers in {seconds:.1f}s, peak_gpu={peak_text}"
         )
     if torch.cuda.is_available():
         print(f"peak_gpu_mem_gb={torch.cuda.max_memory_allocated() / 1e9:.2f}")

@@ -167,7 +167,11 @@ def time_gateway(
             f"reasoning mean {frame['reasoning_tokens'].mean():.0f} "
             f"max {frame['reasoning_tokens'].max()}"
         )
-        print(f"  gateway accepted seed={provider.send_seed} json_mode={provider.json_mode}")
+        print(
+            "  gateway accepted "
+            f"seed={getattr(provider, 'send_seed', None)} "
+            f"json_mode={getattr(provider, 'json_mode', None)}"
+        )
     frame = pd.DataFrame(rows)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     frame.to_csv(out_path, index=False)

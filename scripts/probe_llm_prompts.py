@@ -82,7 +82,7 @@ def main() -> int:
                     continue
                 usd = table.cost_usd(spec.id, res.tokens_in, res.tokens_cached, res.tokens_out,
                                      spec.kind == "api")
-                row = {c: "" for c in SCORE_COLUMNS}
+                row: dict[str, object] = {c: "" for c in SCORE_COLUMNS}
                 row.update(
                     model=spec.id,
                     config_id=conf.id,
