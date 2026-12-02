@@ -14,7 +14,7 @@ import sys
 from datetime import UTC, date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 from urllib.parse import parse_qs, urlparse
 
 from portstudy.dotenv import load_dotenv
@@ -363,22 +363,22 @@ const STUDY_JOBS=[
  ["J9","Backup","Zip the whole data dir and verify the archive by hash."]
 ];
 const STUDY_PROMPTS=[
- ["bare","Control","No skills file — just the rating task and the stock's news. The baseline prompt every skills file is compared against."],
+ ["bare","Control","No skills file - just the rating task and the stock's news. The baseline prompt every skills file is compared against."],
  ["placebo","Control","Harbor-city filler text, length-matched to a skills file. Tests whether *any* long prompt helps, or only real skills."],
  ["skills_1","Buffett lens","Rates news through the question a business owner asks: is the competitive position (moat) getting stronger or weaker? Looks for demand evidence, moat evidence/threats, durability."],
- ["skills_2","Munger lens","Inversion first: enumerate every way the stock underperforms next week — guidance misses, event risk, second-order effects, incentive checks."],
+ ["skills_2","Munger lens","Inversion first: enumerate every way the stock underperforms next week - guidance misses, event risk, second-order effects, incentive checks."],
  ["skills_3","Duan Yongping lens","Is the news real evidence about the product customers pay for? Customer value, recurring revenue, word-of-mouth, the one-sentence-business test."],
  ["skills_4","Li Lu lens","Capital allocation quality and trend durability: dividends/buybacks/debt actions, judgment under pressure, insider signals, compounding shifts vs fads."],
- ["skills_5","—","Placeholder, disabled. Reserved for a future skills file."]
+ ["skills_5","-","Placeholder, disabled. Reserved for a future skills file."]
 ];
 const STUDY_STRATS=[
- ["MVO","Max w·μ − (δ/2) w·Σ — classic mean-variance on the posterior."],
+ ["MVO","Max w·μ − (δ/2) w·Σ - classic mean-variance on the posterior."],
  ["Mean-CVaR","Rockafellar-Uryasev on 10,000 scenarios; maximizes return minus expected tail loss beyond β=0.95."],
  ["Robust MVO","MVO penalized by the uncertainty of the posterior mean itself (worst case over a 1σ ellipsoid)."],
- ["Resampled MVO","Mean of 200 MVO solves at resampled posterior means — averages over estimation error."],
+ ["Resampled MVO","Mean of 200 MVO solves at resampled posterior means - averages over estimation error."],
  ["Top-K","Equal-weight the 20 highest posterior-mean names."],
- ["HRP","Hierarchical risk parity on Σ only — a forecast-free control."],
- ["Equal weight","w = 1/N — the simplest control."]
+ ["HRP","Hierarchical risk parity on Σ only - a forecast-free control."],
+ ["Equal weight","w = 1/N - the simplest control."]
 ];
 function vStudy(){
   const d=DATA||{};
@@ -386,9 +386,9 @@ function vStudy(){
   $("view").innerHTML=`
   <div class="card" style="padding:22px 24px">
     <div class="seclbl" style="margin-top:0">Georgia State University · MS Computer Science research project</div>
-    <h2 style="font-size:19px;margin:4px 0 8px">Do LLM "skills" make quant portfolio strategies better — and which strategies do they help or hurt?</h2>
+    <h2 style="font-size:19px;margin:4px 0 8px">Do LLM "skills" make quant portfolio strategies better - and which strategies do they help or hurt?</h2>
     <p style="color:var(--dim);font-size:13.5px;max-width:900px;line-height:1.55;margin:0">
-      A controlled live study: every week, an LLM rates all 100 universe stocks from that week's news — once per prompt type —
+      A controlled live study: every week, an LLM rates all 100 universe stocks from that week's news - once per prompt type -
       and those ratings become Black-Litterman views that steer five fixed portfolio strategies. The quant baseline,
       risk model, universe, and guardrails never change, so the only thing that varies is <i>what the model is asked</i> and
       <i>which strategy consumes the views</i>. Everything runs locally on a desktop (WSL2 + GPU); only the LLM calls leave the machine.
@@ -414,7 +414,7 @@ function vStudy(){
   ${STUDY_PROMPTS.map(([id,k,d])=>`<tr><td style="font-family:var(--mono);font-weight:600">${id}</td><td><span class="tag ${k==="Control"?"ctrl":"steered"}">${k}</span></td><td style="color:var(--dim);font-size:12.5px;max-width:640px">${d}</td></tr>`).join("")}
   </tbody></table></div>
   <div class="card" style="padding:14px 18px;margin-top:12px;font-size:12.5px;color:var(--dim);line-height:1.6">
-    Every prompt is built from the same fields — ticker, name, sector, that week's news up to the cutoff — at temperature 0, one stock per call, JSON only.
+    Every prompt is built from the same fields - ticker, name, sector, that week's news up to the cutoff - at temperature 0, one stock per call, JSON only.
     The model returns integer ratings <b style="color:var(--ink)">low / likely / high ∈ [−5, 5]</b> plus a short rationale; anything else is invalid (one retry, then the fallback plan decides).
     All skills files are length-matched within 5% and the placebo within 2%, so prompt length can't explain a difference. The <b style="color:var(--ink)">likely</b> rating becomes the view signal; the <b style="color:var(--ink)">width</b> (high−low) sets how much the view is trusted.
   </div>
@@ -426,7 +426,7 @@ function vStudy(){
     </tbody></table></div>
     <div class="card" style="padding:16px;font-size:12.5px;color:var(--dim);line-height:1.65">
       <div class="seclbl" style="margin-top:0">How views steer portfolios</div>
-      Ratings become Black-Litterman views on top of a quant baseline (momentum + Kronos). Each strategy reads the same posterior mean and covariance — so a portfolio's edge comes only from the views it was given.
+      Ratings become Black-Litterman views on top of a quant baseline (momentum + Kronos). Each strategy reads the same posterior mean and covariance - so a portfolio's edge comes only from the views it was given.
       Every steered portfolio has a <b style="color:var(--ink)">Q0 twin</b>: the same strategy on the baseline view alone. Active return vs Q0 is the study's core measurement.
       Controls: HRP + equal weight (no forecasts), placebo + bare prompts (no real skills), confidence-only variants (view uncertainty without direction), and common random numbers so portfolios differ only through their views.
       All portfolios are long-only, 5% max position, weights sum to 1, ~$100k simulated cash each.
@@ -448,7 +448,7 @@ function vStudy(){
   ${ep||'<tr><td colspan="4" class="empty">no model data yet</td></tr>'}
   </tbody></table></div>
   <div class="card" style="padding:14px 18px;margin-top:12px;font-size:12.5px;color:var(--dim);line-height:1.6">
-    The full methodology — every formula, every guardrail, every deferred decision — lives in <code>docs/design.md</code>, <code>plans/PLAN2.md</code> (formula sheet) and <code>manualwork.md</code> (freeze checklist).
+    The full methodology - every formula, every guardrail, every deferred decision - lives in <code>docs/design.md</code>, <code>plans/PLAN2.md</code> (formula sheet) and <code>manualwork.md</code> (freeze checklist).
     The study is preregistered: hypotheses H1–H5, the four pooled main comparisons, and the multiple-testing corrections are frozen in <code>config/preregistration.yaml</code> before the live run.
   </div>`;
 }
@@ -568,7 +568,7 @@ async function vPortfolios(){
     ${opt("fp","prompt",uniq(i=>i.prompt),f.prompt)}
     <input id="fq" placeholder="search name" value="${esc(f.q)}" style="background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;font-size:13px;width:150px">
     <span style="color:var(--faint);font-size:12px">${shown.length} of ${PF_DATA.portfolios.length}</span></div>
-  ${accts.length?`<h2>Simulation accounts <span style="color:var(--faint);font-weight:400">(${accts.length} · replay ledger)</span></h2><div class="pgrid">${accts.map(acctCard).join("")}</div>`:`<div class="card"><div class="empty">No simulated trading yet — accounts appear after the first replayed week (J8).</div></div>`}
+  ${accts.length?`<h2>Simulation accounts <span style="color:var(--faint);font-weight:400">(${accts.length} · replay ledger)</span></h2><div class="pgrid">${accts.map(acctCard).join("")}</div>`:`<div class="card"><div class="empty">No simulated trading yet - accounts appear after the first replayed week (J8).</div></div>`}
   ${sec("Steered portfolios (LLM views)",groups.steered)}${sec("Confidence-only controls",groups.conf)}${sec("Q0 baselines",groups.q0)}${sec("Benchmark controls",groups.control)}
   ${!shown.length?'<div class="card"><div class="empty">No portfolios match these filters.</div></div>':""}`;
   $("pweek").onchange=async e=>{PF_DATA=await api("/api/portfolios?book="+encodeURIComponent(BOOK)+"&week="+e.target.value);SEL=null;vPortfolios()};
@@ -721,7 +721,7 @@ async function vPF(){
       <span class="bigval ${clsNum(st.total_return)}">$${_f2(lastD.value)}</span>
       <span class="num ${clsNum(st.total_return)}" style="font-size:15px">${sgn(st.total_return||0)} all-time</span>
       <span class="num" style="font-size:12px;color:var(--dim)">cash $${_f2(lastD.cash)} · ${esc(lastD.n_positions||0)} positions · cost $${_f2(lastD.cumulative_cost)}</span>
-    </div>`:`<div style="margin-top:10px;color:var(--dim);font-size:13px">Target weights locked Friday — J8 fills them at Monday's open on the next replay. This account goes live after the first settled week.</div>`}
+    </div>`:`<div style="margin-top:10px;color:var(--dim);font-size:13px">Target weights locked Friday - J8 fills them at Monday's open on the next replay. This account goes live after the first settled week.</div>`}
     <div class="eqchart" id="eqc"><div class="eqlegend"></div></div>
     <div class="statgrid">
       ${statCell("total return",sgn(st.total_return||0),clsNum(st.total_return||0))}
@@ -739,7 +739,7 @@ async function vPF(){
       ${p?statCell("view shift",p.view_shift!=null?p.view_shift.toExponential(2):"-"):""}
     </div>
   </div>
-  ${pend.length?`<h2>Pending rebalance <span style="color:var(--faint);font-weight:400">— fills at next replay (Monday open)</span></h2>
+  ${pend.length?`<h2>Pending rebalance <span style="color:var(--faint);font-weight:400">- fills at next replay (Monday open)</span></h2>
   <div class="card wrap"><table><thead><tr><th>ticker</th><th>name</th><th>sector</th><th>current</th><th>target</th><th>trade &Delta;</th><th></th></tr></thead><tbody>
   ${pend.slice(0,30).map(x=>`<tr><td style="font-family:var(--mono);font-weight:600">${esc(x.ticker)}</td><td style="color:var(--dim)">${esc(x.name||"")}</td><td style="color:var(--dim);font-size:12px">${esc(x.sector||"")}</td>
     <td class="num">${pct(x.cur)}</td><td class="num">${pct(x.tgt)}</td>
@@ -858,6 +858,37 @@ load(); setInterval(load,30000);
 </html>"""
 
 
+class PFInfo(TypedDict):
+    strat: str
+    model: str | None
+    prompt: str | None
+    kind: str
+    conf: bool
+
+
+class ModelStats(TypedDict):
+    calls: int
+    valid: int
+    invalid: int
+    tok_in: float
+    tok_out: float
+    cost: float
+    tok_total: float
+
+
+class WeekSummary(TypedDict):
+    week_id: str
+    cutoff: str
+    jobs: list[str]
+    cost: float
+    audit_ok: str | None
+    backup: str | None
+    attention: int
+    failed_job: str
+    fallback_rows: int
+    llm_calls: int
+
+
 def _read_csv(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
@@ -876,10 +907,16 @@ def _truth(x: str | None) -> str | None:
     return x if x in ("True", "False") else None
 
 
-def _parse_pf(name: str) -> dict:
+def _parse_pf(name: str) -> PFInfo:
     p = name.split("__")
     strat = p[0] if p else name
-    out = {"strat": strat, "model": None, "prompt": None, "kind": "steered", "conf": False}
+    out: PFInfo = {
+        "strat": strat,
+        "model": None,
+        "prompt": None,
+        "kind": "steered",
+        "conf": False,
+    }
     if strat in ("HRP", "EW"):
         out["kind"] = "control"
     elif len(p) > 1 and p[1] == "Q0":
@@ -981,13 +1018,13 @@ _OPS_FIELDS = [
 ]
 
 
-def book_payload(root: Path) -> dict:
+def book_payload(root: Path) -> dict[str, Any]:
     out_dir = root / "outputs"
     rows = _read_csv(out_dir / "study_log.csv")
-    weeks = []
-    model_stats: dict[tuple[str, str], dict] = {}
-    endpoints: dict[str, dict] = {}
-    kpis = {
+    weeks: list[WeekSummary] = []
+    model_stats: dict[tuple[str, str], ModelStats] = {}
+    endpoints: dict[str, dict[str, Any]] = {}
+    kpis: dict[str, float] = {
         "failed_jobs": 0,
         "llm_calls": 0,
         "invalid": 0,
@@ -1087,7 +1124,7 @@ def book_payload(root: Path) -> dict:
         }
         for (m, p), st in sorted(model_stats.items())
     ]
-    ep_list = []
+    ep_list: list[dict[str, Any]] = []
     for e in endpoints.values():
         e["prompts"] = ", ".join(sorted(e["prompts"]))
         ep_list.append(e)
@@ -1119,7 +1156,7 @@ def book_payload(root: Path) -> dict:
             if state == "running":
                 live = True
             job = st.get("job") or p.name.split(".")[0]
-            # progress keys may be per-model ("J4 claude-...") — match exact or prefixed
+            # progress keys may be per-model ("J4 claude-...") - match exact or prefixed
             matches = {
                 k: v for k, v in prog.items() if k == job or k.startswith(f"{job} ")
             }
@@ -1170,11 +1207,11 @@ def book_payload(root: Path) -> dict:
     }
 
 
-def portfolios_payload(root: Path, week: str) -> dict:
+def portfolios_payload(root: Path, week: str) -> dict[str, Any]:
     week_dir = root / "outputs" / week
     wdir = week_dir / "weights"
     # ticker -> name/sector from the week's snapshot reference or universe
-    info: dict[str, dict] = {}
+    info: dict[str, dict[str, str]] = {}
     ref = _read_csv(root / "snapshots" / week / "reference.csv")
     for r in ref:
         info[r.get("ticker", "")] = {"name": r.get("name", ""), "sector": r.get("sector", "")}
@@ -1185,11 +1222,11 @@ def portfolios_payload(root: Path, week: str) -> dict:
                 "name": r.get("name", ""),
                 "sector": r.get("sector", ""),
             }
-    portfolios = []
+    portfolios: list[dict[str, Any]] = []
     if wdir.exists():
         for csv_path in sorted(wdir.glob("*.csv")):
             name = csv_path.stem
-            meta = {}
+            meta: dict[str, Any] = {}
             mp = wdir / f"{name}.meta.json"
             if mp.exists():
                 try:
@@ -1197,7 +1234,7 @@ def portfolios_payload(root: Path, week: str) -> dict:
                 except Exception:
                     pass
             rows = _read_csv(csv_path)
-            holdings = [
+            holdings: list[dict[str, Any]] = [
                 {
                     "ticker": r.get("ticker", ""),
                     "weight": _f(r.get("weight")),
@@ -1233,7 +1270,7 @@ def portfolios_payload(root: Path, week: str) -> dict:
     return {"week": week, "portfolios": portfolios}
 
 
-def portfolio_detail(root: Path, name: str, week: str | None = None) -> dict:
+def portfolio_detail(root: Path, name: str, week: str | None = None) -> dict[str, Any]:
     # use the requested week, else the newest week containing this portfolio
     candidates = (
         [root / "outputs" / week]
@@ -1276,9 +1313,9 @@ def _spark(values: list[float], w: int = 120, h: int = 36) -> str:
     )
 
 
-def accounts_payload(root: Path) -> dict:
+def accounts_payload(root: Path) -> dict[str, Any]:
     pdir = root / "portfolios"
-    out = []
+    out: list[dict[str, Any]] = []
     if pdir.exists():
         for d in sorted(pdir.iterdir()):
             daily_path = d / "daily.csv"
@@ -1314,7 +1351,7 @@ def accounts_payload(root: Path) -> dict:
     return {"accounts": out}
 
 
-def account_detail(root: Path, name: str) -> dict:
+def account_detail(root: Path, name: str) -> dict[str, Any]:
     if "/" in name or ".." in name:
         return {"error": "bad name"}
     import math
@@ -1349,7 +1386,7 @@ def account_detail(root: Path, name: str) -> dict:
                     "name": r.get("name", ""),
                     "sector": r.get("sector", ""),
                 }
-    holdings = [
+    holdings: list[dict[str, Any]] = [
         {
             "ticker": tk,
             "name": meta.get(tk, {}).get("name", ""),
@@ -1393,12 +1430,15 @@ def account_detail(root: Path, name: str) -> dict:
     }
 
 
-def week_detail(root: Path, week: str) -> dict:
+def week_detail(root: Path, week: str) -> dict[str, Any]:
     out_dir = root / "outputs" / week
-    jobs = []
+    jobs: list[dict[str, Any]] = []
     for j in JOBS:
         p = out_dir / "jobs" / f"{j}.status.json"
-        state, seconds, error, result = "", None, "", {}
+        state = ""
+        seconds: float | int | None = None
+        error = ""
+        result: dict[str, Any] = {}
         if p.exists():
             try:
                 d = json.loads(p.read_text(encoding="utf-8"))
@@ -1481,12 +1521,15 @@ class Handler(BaseHTTPRequestHandler):
             )
         elif u.path == "/api/portfolio":
             name = (qs.get("name") or [""])[0]
-            week = (qs.get("week") or [None])[0]
+            week_values = qs.get("week")
+            portfolio_week = week_values[0] if week_values else None
             if not name or "/" in name or ".." in name:
                 self._send(b'{"error":"bad name"}', "application/json")
                 return
             self._send(
-                json.dumps(portfolio_detail(self._root(qs), name, week)).encode(),
+                json.dumps(
+                    portfolio_detail(self._root(qs), name, portfolio_week)
+                ).encode(),
                 "application/json",
             )
         elif u.path == "/api/accounts":
