@@ -11,7 +11,7 @@ configurations:
   kind: placebo
   file: prompts/placebo/placebo_v2.md
   version: v2
-  sha256: e9d92cb8c5c95030a9ceebfc31a5a44d7f901444589f4523c98a65cf0de08d64
+  sha256: b288143354450d52761b8290a75e8d2590df166090c73c9780b81b31409593c6
   enabled: true
   matches: skills_mean
   hashed_version: v2
@@ -19,28 +19,28 @@ configurations:
   kind: skills
   file: prompts/skills/skills_1_v1.md
   version: v1
-  sha256: f8b1d69d6a2f3e9233db0cbaa889f1f107acfdb428bd47bb5432c99904620908
+  sha256: 8fe3e1f38ef7a30dd8164a50017b5356eb4b4e11fb8a7ff093ee6a97e6dab9a4
   enabled: true
   hashed_version: v1
 - id: skills_2
   kind: skills
   file: prompts/skills/skills_2_v2.md
   version: v2
-  sha256: 2a95ea2370d213340cbb0d3c95153de332df764ceaab962507eb44e222c411e6
+  sha256: 03198a819fe04d8009c564f2b0106e2193abcc00384fc194ed33a75410bd1a83
   enabled: true
   hashed_version: v2
 - id: skills_3
   kind: skills
   file: prompts/skills/skills_3_v1.md
   version: v1
-  sha256: d300d190efc967ae1ae53dd54fc646d75396da5a76a22d23f17fdcd79dab73ee
+  sha256: f6c2d9b17a06a33f75c39811e8bbfb9f7af5733ff91c1aa23ddae830c8460297
   enabled: true
   hashed_version: v1
 - id: skills_4
   kind: skills
   file: prompts/skills/skills_4_v1.md
   version: v1
-  sha256: d180c0d09116dea4b852cae1ebadae672bc8af00f1f0d6c6e9845b7adaf6b673
+  sha256: 9dfd09c5777844634bf63289ceb69771e08c579db7eaa0beee1350e9a14333ca
   enabled: true
   hashed_version: v1
 - id: skills_5
