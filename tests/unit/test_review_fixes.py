@@ -109,7 +109,8 @@ def test_h2_replay_weeks_fill_the_gap_and_a_j1_failure_writes_the_hold(
     monkeypatch.setattr(jobs, "weeks_with_weights", lambda: ["2026-W10", "2026-W12"])
     from portstudy.pipeline.context import default_context
 
-    ctx = default_context(synthetic=True)
+    config_path = Path(__file__).resolve().parents[2] / "config" / "study_test.yaml"
+    ctx = default_context(synthetic=True, config_path=config_path)
     assert jobs.replay_weeks(ctx, "2026-W12") == ["2026-W10", "2026-W11", "2026-W12"]
     assert jobs.replay_weeks(ctx, "2026-W10") == ["2026-W10"]
     monkeypatch.setattr(jobs, "weeks_with_weights", lambda: [])

@@ -756,10 +756,21 @@ def test_time_gateway_writes_timing_columns(
 ) -> None:
     stub = _TimingProvider()
     providers = {"gemma-4-31b": stub, "minimax-m2.7": stub}
+    gateway_ids = set(providers)
+    registry = model_registry.model_copy(
+        update={
+            "models": [
+                model.model_copy(update={"enabled": True})
+                if model.id in gateway_ids
+                else model
+                for model in model_registry.models
+            ]
+        }
+    )
     out = tmp_path / "gateway_timing.csv"
     frame = smoke_real_services.time_gateway(
         study_config,
-        model_registry,
+        registry,
         4,
         out,
         providers=providers,  # type: ignore[arg-type]

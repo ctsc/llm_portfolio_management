@@ -343,7 +343,8 @@ def test_litellm_handles_empty_choices_and_null_content(
 
 def test_registry_rejects_enabled_tbd_and_prohibited_ids(model_registry: ModelRegistry) -> None:
     models = list(model_registry.models)
-    models[0] = models[0].model_copy(update={"provider_model": "TBD"})
+    enabled_index = next(i for i, model in enumerate(models) if model.enabled)
+    models[enabled_index] = models[enabled_index].model_copy(update={"provider_model": "TBD"})
     with pytest.raises(ValueError, match="provider_model"):
         ModelRegistry(models=models, stub_models=model_registry.stub_models)
 

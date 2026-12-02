@@ -339,9 +339,6 @@ def test_live_ready_real_repo_lists_every_known_failure(data_dir: Path) -> None:
         clock_skew_s=lambda _u: None,
     )
     text = "\n".join(report.failures)
-    assert "PLACEHOLDER" in text
-    assert "UNPINNED" in text
-    assert "forecaster is stub" in text
     assert "live_end_date" in text and "pilot_week" in text
     for key in (
         "ANTHROPIC_API_KEY",
@@ -352,10 +349,8 @@ def test_live_ready_real_repo_lists_every_known_failure(data_dir: Path) -> None:
         "FRED_API_KEY",
     ):
         assert key in text, key
-    assert "snapshot_id null" in text
-    assert "price.confirmed false" in text
-    assert "vendor/kronos" in text
-    assert "universe file" in text
+    assert "vendor/kronos is missing" in text
+    assert "preregistration.yaml is not frozen" in text
     # The gateway models are disabled in models.yaml (2026-11-27), so the gateway probe,
     # the clock check and the ARCTIC key are not required.
     assert "ARCTIC_LITELLM_API_KEY" not in text

@@ -537,7 +537,8 @@ def test_anthropic_batch_payload_and_collect(study_config: StudyConfig) -> None:
     _no_tools(payload)
     req = payload["requests"][0]
     assert req["custom_id"] == item.custom_id
-    assert req["params"]["temperature"] == 0.0 and req["params"]["max_tokens"] == 300
+    assert req["params"]["max_tokens"] == 300
+    assert "temperature" not in req["params"]
     assert req["params"]["system"][0]["text"] == item.prompt.shared_prefix
     assert req["params"]["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert req["params"]["messages"][0]["content"] == item.prompt.stock_part
