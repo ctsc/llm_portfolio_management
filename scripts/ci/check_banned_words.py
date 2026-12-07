@@ -1,10 +1,9 @@
 """Fail if the repository contains an em dash or the banned word for experimental conditions.
 
-Scans tracked text files (code, docs, config, prompts, research). The `plans/` folder
-(plan files, PROGRESS.md, results.md) states or quotes the rules themselves and is excluded; so
-is this script, whose patterns would otherwise match. Also fails on "the researcher" or "the
-student" (PLAN3 rule 0.5) outside prompts/.
-Usage: python scripts/check_banned_words.py [paths...]
+Scans tracked text files (code, config, prompts). Local-only trees (docs, research, plans,
+archive) are skipped. Also fails on "the researcher" or "the student" (PLAN3 rule 0.5)
+outside prompts/.
+Usage: python scripts/ci/check_banned_words.py [paths...]
 """
 
 from __future__ import annotations
@@ -13,12 +12,13 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 TEXT_SUFFIXES = {".py", ".md", ".yaml", ".yml", ".toml", ".txt", ".cfg", ".ini", ".json", ".csv"}
 SKIP_DIRS = {
     ".git",
     ".venv",
     "data",
+    "data_dryrun",
     "__pycache__",
     ".mypy_cache",
     ".ruff_cache",
@@ -27,6 +27,9 @@ SKIP_DIRS = {
     "htmlcov",
     "portstudy.egg-info",
     "plans",
+    "archive",
+    "research",
+    "docs",
 }
 SKIP_FILES = {"PLAN.md", "PLAN2.md", "PLAN3.md", "PROGRESS.md", "results.md", Path(__file__).name}
 

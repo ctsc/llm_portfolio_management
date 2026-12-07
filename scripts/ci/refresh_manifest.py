@@ -1,10 +1,10 @@
 """Recompute prompt file hashes in config/prompts_manifest.yaml.
 
 Usage:
-  python scripts/refresh_manifest.py --check   fail (exit 1) if any file changed without a
-                                               version bump, or any hash is stale
-  python scripts/refresh_manifest.py --write   write the current hashes into the manifest
-                                               (only allowed when the version was bumped)
+  python scripts/ci/refresh_manifest.py --check   fail (exit 1) if any file changed without a
+                                                  version bump, or any hash is stale
+  python scripts/ci/refresh_manifest.py --write   write the current hashes into the manifest
+                                                  (only allowed when the version was bumped)
 
 A file "changed without a version bump" when its hash differs from the manifest but the
 manifest's `version` for that configuration is unchanged. Carter bumps `version`

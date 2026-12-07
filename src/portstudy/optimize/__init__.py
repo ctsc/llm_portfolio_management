@@ -1,8 +1,8 @@
-"""Target weights for every LLM portfolio and for Q0.
+"""Build target weights for LLM-steered books and for Q0.
 
-`build_weights(week_id, model, config_id)` runs residualization, views, Black-Litterman, and
-mean-variance for one portfolio; `build_q0_weights(week_id)` does the same with the baseline
-view only. Both write `data/outputs/<week>/weights/<portfolio_key>.csv` plus a meta JSON.
+`build_weights(...)` residualizes scores, builds views, runs Black-Litterman,
+then the strategy. `build_q0_weights(...)` is the same path with only the
+baseline view. Both write weights CSV + meta JSON under outputs/<week>/weights/.
 """
 
 from __future__ import annotations

@@ -16,15 +16,15 @@ from portstudy.llm.prompts import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
 import check_placebo_length  # noqa: E402
 
 
-def test_skills_placeholders_have_equal_length() -> None:
-    files = sorted((REPO_ROOT / "prompts" / "skills").glob("skills_*_PLACEHOLDER_v0.md"))
-    assert len(files) == 5
-    assert len({path.stat().st_size for path in files}) == 1
+def test_skills_5_placeholder_still_present() -> None:
+    # Live skills use v1/v2 files; only the disabled skills_5 placeholder stays in prompts/.
+    path = REPO_ROOT / "prompts" / "skills" / "skills_5_PLACEHOLDER_v0.md"
+    assert path.is_file()
 
 
 def test_by_kind_order_and_disabled_skills_exclusion() -> None:

@@ -101,11 +101,11 @@ def test_alpaca_iex_feed_is_sent_when_configured() -> None:
     assert http.calls[0]["params"]["feed"] == "iex"
 
 
-# alpaca_check in scripts/smoke_real_services.py -------------------------------------------------
+# alpaca_check in scripts/ops/smoke_real_services.py ---------------------------------------------
 
 
 def _smoke():
-    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    sys.path.insert(0, str(REPO_ROOT / "scripts" / "ops"))
     import smoke_real_services
 
     return smoke_real_services

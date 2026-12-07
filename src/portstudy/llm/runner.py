@@ -1,8 +1,9 @@
-"""Weekly LLM runner: plan tasks, run local models, submit and collect batches, assess runs.
+"""Weekly LLM runner.
 
-Every call is appended to data/outputs/<week>/llm/<model>__<config>.jsonl right after it
-returns, so a crashed job resumes without repeating finished calls. `llm_scores.csv` is
-rebuilt from those records, which makes every entry point idempotent.
+Plans calls, runs open-weight / batch models, submits and collects batches,
+then scores the week. Each finished call is appended to
+outputs/<week>/llm/<model>__<config>.jsonl so a crash can resume without
+re-doing work. llm_scores.csv is rebuilt from those jsonl files.
 """
 
 from __future__ import annotations

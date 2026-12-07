@@ -244,7 +244,7 @@ def test_kronos_smoke_exits_cleanly_without_torch() -> None:
     if importlib.util.find_spec("torch") is not None:
         pytest.skip("torch is installed here")
     result = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts" / "kronos_smoke.py"), "--n-stocks", "5"],
+        [sys.executable, str(REPO_ROOT / "scripts" / "ops" / "kronos_smoke.py"), "--n-stocks", "5"],
         capture_output=True,
         text=True,
     )
@@ -262,7 +262,7 @@ def test_kronos_smoke_runs_on_cuda() -> None:
     result = subprocess.run(
         [
             sys.executable,
-            str(REPO_ROOT / "scripts" / "kronos_smoke.py"),
+            str(REPO_ROOT / "scripts" / "ops" / "kronos_smoke.py"),
             "--n-stocks",
             "10",
             "--n-samples",

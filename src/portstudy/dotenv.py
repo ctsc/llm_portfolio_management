@@ -2,7 +2,7 @@
 
 Two files are read, repo root first so project values win over `~/.env` (setdefault
 never overrides what is already set): `<repo>/.env` and `~/.env`. The repo `.env` is
-gitignored; `scripts/check_secrets.py` fails the build if a key is ever committed.
+gitignored; `scripts/ci/check_secrets.py` fails the build if a key is ever committed.
 Only the smoke script and the CLI entry points call this; libraries read os.environ.
 """
 

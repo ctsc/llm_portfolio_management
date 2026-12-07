@@ -32,6 +32,7 @@ from tests.unit.test_v2_phase4_litellm import _litellm_registry, _runner
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "ops"))
 
 import run_weekend  # noqa: E402
 import smoke_real_services  # noqa: E402

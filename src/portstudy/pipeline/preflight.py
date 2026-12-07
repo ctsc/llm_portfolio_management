@@ -2,7 +2,7 @@
 
 `live_ready` collects every reason a live weekend run must not start. All checks are offline
 except the injected gateway probe; `run_weekend` calls it for non-synthetic runs and
-`scripts/check_live_ready.py` is the thin CLI. Phase 3B calibration values and Phase 4
+`scripts/ops/check_live_ready.py` is the thin CLI. Phase 3B calibration values and Phase 4
 preregistration plug in through `EXTRA_CHECKS`.
 """
 

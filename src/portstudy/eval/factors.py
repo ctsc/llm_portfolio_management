@@ -168,7 +168,7 @@ def check_coverage(factors: pd.DataFrame, last_day: dt.date) -> None:
         end = max(factors.index).isoformat() if len(factors) else "nothing"
         raise FactorCoverageError(
             f"French factor file ends {end}, before the study's last day {last_day.isoformat()}; "
-            "run scripts/fetch_french_factors.py once the library covers the study"
+            "run scripts/ops/fetch_french_factors.py once the library covers the study"
         )
 
 
@@ -242,7 +242,7 @@ def load_factors(
         if not require_coverage:
             return None, "french (files missing)"
         raise FactorCoverageError(
-            f"French factor files not found in {folder}; run scripts/fetch_french_factors.py"
+            f"French factor files not found in {folder}; run scripts/ops/fetch_french_factors.py"
         )
     factors = french_factors(ff5, mom)
     if require_coverage and weeks:

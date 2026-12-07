@@ -1,5 +1,6 @@
 # Study configuration: every setting and every deferred decision lives here.
-# Decision IDs refer to section 0.3 of plans/PLAN2.md and plans/PLAN4.md (docs/open_questions.md). Code tags each use with DECISION(<ID>).
+# Decision IDs refer to section 0.3 of archive/plans/PLAN2.md and plans/PLAN4.md
+# (docs/open_questions.md). Code tags each use with DECISION(<ID>).
 
 universe:
   size: 100                       # DECISION(B4): 100 (ARCTIC startup allocation, 1,000 GPU-hours, 2026-11-16)
@@ -16,7 +17,7 @@ timing:
   cutoff_time_et: "16:00"
   lock_deadline_time_et: "09:00"  # Monday, 30 minutes before the open
   pilot_week: null                # ISO week id of the pilot, excluded from results
-  live_start_week: "2026-W50"      # PROVISIONAL (dry run): first live week is the week after the pilot passes; set real dates before freeze
+  live_start_week: "2026-W48"      # live study starts at the 2026-11-27 cutoff; portfolios trade from that Monday open
   live_end_date: null             # DECISION(A3): set by Carter before the freeze
 
 data:
@@ -249,7 +250,7 @@ decisions:
     value: "JSON low, likely, high integers in [-5, 5], rationale; low <= likely <= high; no separate certainty field"
     status: confirmed
   - id: A2
-    value: week_after_pilot
+    value: "2026-W48 (cutoff 2026-11-27); no separate pilot week"
     status: confirmed
   - id: A3
     value: timing.live_end_date

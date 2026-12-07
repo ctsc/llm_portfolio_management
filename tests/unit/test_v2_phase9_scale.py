@@ -24,7 +24,7 @@ from portstudy.optimize import problem_cache
 from portstudy.optimize.mean_variance import solve_mean_variance
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "tools"))
 import benchmark_pipeline  # noqa: E402
 
 SECTORS = [

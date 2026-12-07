@@ -3,7 +3,7 @@
 # Usage: bash scripts/dashboard.sh [port] [data-dir ...]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PORT="${1:-8642}"
+PORT="${1:-8000}"
 shift || true
 DIRS=("$@")
 if [ ${#DIRS[@]} -eq 0 ]; then

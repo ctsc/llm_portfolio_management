@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
 import check_banned_words  # noqa: E402
 import check_secrets  # noqa: E402
@@ -72,10 +72,10 @@ def test_every_ci_command_exists() -> None:
                     or (REPO_ROOT / ".venv" / "Scripts" / f"{exe}.exe").exists()
                 ), exe
     assert {
-        "scripts/refresh_manifest.py",
-        "scripts/check_placebo_length.py",
-        "scripts/check_banned_words.py",
-        "scripts/check_secrets.py",
+        "scripts/ci/refresh_manifest.py",
+        "scripts/ci/check_placebo_length.py",
+        "scripts/ci/check_banned_words.py",
+        "scripts/ci/check_secrets.py",
     } <= set(scripts_called)
 
 

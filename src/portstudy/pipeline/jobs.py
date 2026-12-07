@@ -1,4 +1,8 @@
-"""The weekly jobs J1 to J9. Each reads named inputs, writes named outputs, and is idempotent."""
+"""Weekly jobs J1 to J9.
+
+Each job takes named inputs, writes named outputs, and can be re-run safely
+(same inputs should give the same outputs).
+"""
 
 from __future__ import annotations
 

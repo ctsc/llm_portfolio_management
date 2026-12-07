@@ -77,10 +77,10 @@ checks:
   stage: checks
   <<: *install
   script:
-    - python scripts/refresh_manifest.py --check
-    - python scripts/check_placebo_length.py
-    - python scripts/check_banned_words.py
-    - python scripts/check_secrets.py
+    - python scripts/ci/refresh_manifest.py --check
+    - python scripts/ci/check_placebo_length.py
+    - python scripts/ci/check_banned_words.py
+    - python scripts/ci/check_secrets.py
     - >-
       yamllint -c .yamllint .github/workflows/ci.yml .gitlab-ci.yml config/study.yaml
       config/study_test.yaml config/models.yaml config/prompts_manifest.yaml

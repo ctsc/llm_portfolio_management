@@ -296,7 +296,7 @@ def run_live(
             if report.failures:
                 say(
                     "preflight failed; fix the failures or rerun with --skip-preflight "
-                    "(see scripts/check_live_ready.py)"
+                    "(see scripts/ops/check_live_ready.py)"
                 )
                 emit("run_end", week_id=week, exit_code=2, reason="preflight")
                 return 2

@@ -23,7 +23,7 @@ from portstudy.llm.prompts import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
 import check_placebo_length  # noqa: E402
 import refresh_manifest  # noqa: E402
@@ -152,8 +152,8 @@ def test_placebo_length_check_with_mock_tokenizers(
 
 def test_placeholder_files_carry_banner() -> None:
     for rel in (
-        "prompts/skills/skills_1_PLACEHOLDER_v0.md",
-        "prompts/placebo/placebo_PLACEHOLDER_v0.md",
+        "archive/prompts/skills/skills_1_PLACEHOLDER_v0.md",
+        "archive/prompts/placebo/placebo_PLACEHOLDER_v0.md",
     ):
         text = (REPO_ROOT / rel).read_text(encoding="utf-8")
         assert text.startswith("PLACEHOLDER")

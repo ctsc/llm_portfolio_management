@@ -2,7 +2,7 @@
 
 MS Computer Science research project, Georgia State University. Carter Tierney, advised by Dr. Parag Tamhankar. LLM calls: GSU ARCTIC's LiteLLM gateway. Everything else: Carter's desktop (WSL2).
 
-This repository is the system behind a controlled study of how large language model (LLM) views change the results of different quantitative portfolio optimization strategies. The data, the quant baseline, the Ledoit-Wolf covariance, the way views are built, and the guardrails are held fixed, so only the LLM's ratings and the strategy change. Each LLM rates every stock as a range (low, most likely, high) using a bare prompt, one of four specialized skills files, or a placebo (filler text the same length as a skills file). These ratings become Black-Litterman views that steer five fixed strategies, and each strategy is compared with its own quant-baseline-only version, which ranks stocks on momentum plus a pretrained forecasting model. A weekly evaluation tracks the rank information coefficient (IC) and portfolio returns over a live run to find which strategies the LLM helps or hurts the most, and why. The research proposal and the ARCTIC resource request are in `research/current_documents/`; the research notes, methodology and findings are in `research/`; the build plans are in `plans/`.
+This repository is the system behind a controlled study of how large language model (LLM) views change the results of different quantitative portfolio optimization strategies. The data, the quant baseline, the Ledoit-Wolf covariance, the way views are built, and the guardrails are held fixed, so only the LLM's ratings and the strategy change. Each LLM rates every stock as a range (low, most likely, high) using a bare prompt, one of four specialized skills files, or a placebo (filler text the same length as a skills file). These ratings become Black-Litterman views that steer five fixed strategies, and each strategy is compared with its own quant-baseline-only version, which ranks stocks on momentum plus a pretrained forecasting model. A weekly evaluation tracks the rank information coefficient (IC) and portfolio returns over a live run to find which strategies the LLM helps or hurts the most, and why.
 
 ## Research questions
 
@@ -48,7 +48,7 @@ Four pooled main comparisons (LLM-minus-baseline rank IC gap, steered-minus-Q0 t
 
 ## Methodology
 
-`docs/design.md` walks through every stage and `plans/PLAN2.md` holds the formula sheet. For the N stocks in the week's universe:
+For the N stocks in the week's universe:
 
 **Quant baseline.** Momentum features (`M12_1 = P[t-21]/P[t-252] - 1`, `M3 = P[t]/P[t-63] - 1`, one-month reversal `R1 = -(P[t]/P[t-21] - 1)`) are rank-averaged into `m`. Kronos, a pretrained candlestick foundation model, samples 20 five-day price paths per stock on the desktop GPU; their mean gives the forecast `k` and their standard deviation `s` the forecast spread. The baseline score is `b = 0.5 u(m) + 0.5 u(k)` with `u(x) = rank(x)/N`, standardized to `z_b`.
 
@@ -92,7 +92,7 @@ The evaluation uses only saved ratings, weights and returns, so it adds no compu
 - **Portfolio metrics.** Annualized Sharpe net of the T-bill rate (with the probabilistic and deflated Sharpe), Sortino, maximum drawdown and CVaR from daily returns, information ratio and tracking error vs Q0, certainty-equivalent return, turnover, break-even cost, stop counts, view shift.
 - **Factor regressions.** Kenneth French daily FF5 plus momentum on daily active returns for the final run; the ETF proxies in `universe.etf_proxies` for live monitoring only.
 
-Status: the code currently implements the older version (Holm everywhere, ETF-proxy regressions of total returns, and Sharpe without the risk-free rate). `plans/PLAN4.md` Phases 5 to 9 bring it to the version above.
+Status: the code currently implements the older version (Holm everywhere, ETF-proxy regressions of total returns, and Sharpe without the risk-free rate). Local build notes cover bringing eval fully in line with the design above.
 
 ## Weekly pipeline
 
@@ -137,20 +137,18 @@ No failure is silent and every fallback is labeled in the data.
 - **History cannot drift.** The simulator reads only the append-only raw ledger. Snapshots are frozen at the cutoff and news after 16:00 ET is dropped.
 - **Secrets never reach logs.** The JSON-lines log handler redacts credential-bearing keys, bearer tokens and API keys.
 
-`docs/runbook.md` lists every failure, its symptom in `portstudy status`, and the rerun or restore command.
-
 ## Compute
 
 | Work | Where | Measured or estimated time per weekend (300 / 100 stocks) |
 |---|---|---|
 | J2 Kronos | desktop GPU (RTX 3050, 6 GB) | 56 min / 3 min measured 2026-11-10 (300 stocks likely slowed by GPU memory spill; about 10 min expected with chunking, `baseline.kronos.batch_size`; to be measured on the desktop) |
-| J4 gateway ratings, 2 models | ARCTIC LiteLLM gateway | about 4 to 9 h / proportionally less (estimate: 30 to 60 s per request, 4 at a time per model; MiniMax reasoning could add to it; to be measured, `manualwork.md` E) |
+| J4 gateway ratings, 2 models | ARCTIC LiteLLM gateway | about 4 to 9 h / proportionally less (estimate: 30 to 60 s per request, 4 at a time per model; MiniMax reasoning could add to it) |
 | J3 / J5 API models | Anthropic and OpenAI batch endpoints | providers allow up to 24 h; usually back during J4 |
 | J7 all strategies | desktop CPU (Ryzen 5 8400F) | about 63 min at 28 sources (estimated from the measured per-source slope), 112 min at 51 / 20 min at 51 |
 | J1, J6, J8, J9 | desktop | minutes |
 | Final evaluation | desktop | minutes |
 
-ARCTIC allocation (granted 2026-11-16): the default startup allocation of 1,000 GPU service units (plus CPU units the study does not use), so the study uses 100 stocks. ARCTIC request (revised 2026-11-12): GPU time for the gateway LLM calls only (2,730 GPU-hours for 300 stocks, 910 for 100), no ARCTIC compute jobs or storage. The per-request figures behind it (about 40 V100-equivalent GPU-seconds per Gemma request and 90 per MiniMax request, whose reasoning counts as output) are estimates, and how gateway requests convert into GPU service units is not yet known (`research/09_arctic_process_and_model_facts.md`). Desktop benchmark details: `docs/desktop_setup.md` and `research/04_models_compute_arctic.md`.
+ARCTIC allocation (granted 2026-11-16): the default startup allocation of 1,000 GPU service units (plus CPU units the study does not use), so the study uses 100 stocks. ARCTIC request (revised 2026-11-12): GPU time for the gateway LLM calls only (2,730 GPU-hours for 300 stocks, 910 for 100), no ARCTIC compute jobs or storage. The per-request figures behind it (about 40 V100-equivalent GPU-seconds per Gemma request and 90 per MiniMax request, whose reasoning counts as output) are estimates, and how gateway requests convert into GPU service units is not yet known.
 
 ## Quick start
 
@@ -185,13 +183,14 @@ Each run ends with a per-portfolio summary (status, weights file, hash). The rep
 | `portstudy replay` | Rebuild every portfolio from the ledger and rescore closed weeks |
 | `portstudy backup --week W [--dry-run]` | Dated CSV backup folder plus zip |
 | `portstudy eval` | Full evaluation report |
-| `python scripts/make_synthetic_world.py` | Write the seeded synthetic market to `data/synthetic/` |
-| `python scripts/benchmark_pipeline.py [--n-stocks 300 --sources 3 --weeks 24]` | Seconds per solve per strategy, weekly J7 time, peak memory |
-| `python scripts/estimate_cost.py` | Projected API cost from logged token counts |
-| `python scripts/refresh_manifest.py --check\|--write` | Prompt file hashes; a prompt edited without a version bump fails |
-| `python scripts/check_placebo_length.py` | Skills within 5 percent and placebo within 2 percent of the enabled skills mean |
-| `python scripts/smoke_real_services.py [--dry-run]` | Tiny real calls per service and enabled model |
-| `python scripts/kronos_smoke.py --n-stocks 300` | Kronos forecast time and peak GPU memory on synthetic prices |
+| `python scripts/tools/make_synthetic_world.py` | Write the seeded synthetic market to `data/synthetic/` |
+| `python scripts/tools/benchmark_pipeline.py [--n-stocks 300 --sources 3 --weeks 24]` | Seconds per solve per strategy, weekly J7 time, peak memory |
+| `python scripts/ops/estimate_cost.py` | Projected API cost from logged token counts |
+| `python scripts/ci/refresh_manifest.py --check\|--write` | Prompt file hashes; a prompt edited without a version bump fails |
+| `python scripts/ci/check_placebo_length.py` | Skills within 5 percent and placebo within 2 percent of the enabled skills mean |
+| `python scripts/ops/smoke_real_services.py [--dry-run]` | Tiny real calls per service and enabled model |
+| `python scripts/ops/kronos_smoke.py --n-stocks 300` | Kronos forecast time and peak GPU memory on synthetic prices |
+| `python scripts/dashboard.py [--port 8000] [--data-dir PATH]` | Local study dashboard (stdlib HTTP); wrappers default to port 8000 |
 
 Add `--synthetic` to any pipeline command to use the synthetic world and stub LLM. Set `PORTSTUDY_DATA_DIR` (default `./data`) to move the data root.
 
@@ -199,33 +198,23 @@ Add `--synthetic` to any pipeline command to use the synthetic world and stub LL
 
 ```
 config/                 study.yaml, study_test.yaml, models.yaml, prompts_manifest.yaml
-prompts/                base_instructions.md, skills/ and placebo/ (placeholders until the live study)
-src/portstudy/
-  calendar.py           NYSE calendar, cutoff and trade dates, ISO week labels
-  config.py             strict pydantic config; unknown keys are errors
-  backup.py             dated backups, verify and restore, master CSV exports
-  data/                 providers/ (synthetic, alpaca, yfinance, finnhub, fred, wikipedia), checks,
-                        append-only ledger, frozen snapshots, universe builder
-  baseline/             momentum, forecasters (stub and Kronos), combination into z_b and k_sd
-  risk/                 Ledoit-Wolf covariance, market-cap prior
-  llm/                  prompt assembly, schema and validation, cache, cost guard, health check,
-                        runner, providers/ (stub, litellm, anthropic_batch, openai_batch)
-  views/                rank IC store and trailing IC, residualization, view construction
-  optimize/             black_litterman.py, mean_variance.py, problem_cache.py,
-                        strategies/ (mvo, cvar, robust, resampled, topk, hrp, equal weight, registry)
-  sim/                  ledger-driven simulator with stops, trade and daily records
-  pipeline/             run context, job status, jobs J1 to J9, fallback policy, typer CLI
-  eval/                 statistics, rank IC, hypotheses H1 to H5, factors, report
-scripts/                run_weekend.py and the utilities above
+prompts/                live skills and placebo (v1/v2)
+src/portstudy/          pipeline package (data, baseline, llm, views, optimize, sim, eval, ...)
+scripts/
+  run_weekend.py        weekly entry
+  dashboard.py          thin launcher; dashboard_app/ SPA; dashboard/ study build helpers
+  ci/                   manifest, placebo length, banned words, secrets
+  ops/                  live-ready, smokes, cost, factors
+  tools/                synthetic world, benchmarks, calibration, figures
 tests/                  unit/  integration/  e2e/
-docs/                   code docs: design, runbook, desktop setup, weekend checklist, config
-                        reference, open questions, build decisions, GitHub and GitLab setup
-research/           research notes, methodology, findings, references, correspondence;
-                        current_documents/ holds the current proposal and ARCTIC request
-data/                   (gitignored) ledger/ snapshots/ outputs/ logs/ portfolios/ backups/
-plans/                  PLAN.md, PLAN2.md, PLAN3.md, PLAN4.md (the current plan), PROGRESS.md (build
-                        log), results.md (the code review that preceded PLAN3)
+data/                   (gitignored) ledger/ snapshots/ outputs/ ...
 ```
+
+Local-only (gitignored, still useful on disk): `docs/`, `research/`, `plans/`, `archive/`,
+`manualwork.md`, `STUDY_GUIDE.md`.
+
+Local dashboard: `python scripts/dashboard.py --port 8000` (or `scripts/dashboard.sh` /
+`scripts/start_dashboard.bat`).
 
 ## Testing and quality gates
 
@@ -233,45 +222,20 @@ plans/                  PLAN.md, PLAN2.md, PLAN3.md, PLAN4.md (the current plan)
 ruff check src tests scripts
 ruff format --check src tests scripts
 mypy src scripts
-pytest                                   # unit, integration and e2e (slow benchmarks excluded), about 27 minutes
-pytest tests/e2e                         # only the 30-week synthetic rehearsal with injected failures, about 15 to 20 minutes
-python scripts/refresh_manifest.py --check
-python scripts/check_placebo_length.py
-python scripts/check_banned_words.py
-python scripts/check_secrets.py
+pytest
+python scripts/ci/refresh_manifest.py --check
+python scripts/ci/check_placebo_length.py
+python scripts/ci/check_banned_words.py
+python scripts/ci/check_secrets.py
 ```
 
-The suite proves, among other things: a hand-calculated simulator example to the cent and exact-threshold stops; Black-Litterman equal to the closed form and portfolios with a dropped LLM view equal to Q0; a labeled fallback or clean rerun for every injected failure (crash and resume, batch never returns, cost cap, invalid-output storm, data outage, late lock, a crashed model worker); the planted synthetic effect recovered by H1 and H3 with the placebo-vs-bare false-positive rate at the nominal level; identical outputs from two runs with the same seed.
-
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit tests and the repository checks on every push and the integration and e2e jobs on `master`; `.gitlab-ci.yml` mirrors it for the GitLab fallback host.
+GitHub Actions (`.github/workflows/ci.yml`) and `.gitlab-ci.yml` run lint, tests, and the checks above.
 
 ## Project status
 
-- **Built and tested.** v1, v2 phases 1 to 14, the review fixes from `plans/results.md`, PLAN3 phases 1 to 6, and all of `plans/PLAN4.md` Phases 1 to 11, each recorded in `plans/PROGRESS.md` (484 default tests plus 3 slow; full suite verified end to end).
-- **Model set (2026-11-27): API models only for now.** `gemma-4-31b` and `minimax-m2.7` are `enabled: false` in `config/models.yaml` because the LiteLLM UI is in a login redirect loop; the study proceeds with `claude-haiku-5.5` and `gpt-6-luna`. The gateway entries, prices and all ARCTIC steps are kept and deferred in `manualwork.md` Section G.
-- **Manual work: `manualwork.md`** (Carter, the only manual list, with checkboxes): API keys and budget, desktop setup, skills and placebo texts, stock list, preregistration, smoke tests, the pilot, the `frozen-v4` tag; ARCTIC/LiteLLM items deferred to Section G.
-- **Not yet verified against live services** (`UNVERIFIED` in config and code): gateway JSON mode, seed support, rate limits and real seconds per request; whether MiniMax needs an output-token override; Kronos per-path sampling and its chunked GPU time; the real Anthropic and OpenAI batch endpoints.
-
-## Documentation
-
-| File | Contents |
-|---|---|
-| `research/` | Research notes: overview, decisions, pipeline and methods, compute and ARCTIC, evaluation methodology and findings, dropped methods, literature, correspondence; `current_documents/` has the current proposal and ARCTIC request |
-| `plans/PLAN4.md` | The current build plan (Devin) |
-| `manualwork.md` | Every manual step Carter has to do, in one file |
-| `plans/PLAN.md`, `PLAN2.md`, `PLAN3.md` | Earlier build plans (PLAN2 section 0.3 still holds the unchanged decision values) |
-| `plans/PROGRESS.md` | What was built in each phase, tests, measurements, open items |
-| `plans/results.md` | The read-only code review: formula proofs, pipeline checks, findings by severity |
-| `docs/design.md` | One section per pipeline stage with the exact formulas and the current evaluation design |
-| `docs/desktop_setup.md` | WSL2 setup, Kronos, keys, backups, benchmarks, reliability settings |
-| `docs/weekend_checklist.md` | Before, during and after each weekend run |
-| `docs/runbook.md` | Status, reruns, every failure and its fallback, restore from backup |
-| `docs/config_reference.md` | Every config key with default, meaning, and decision id |
-| `docs/open_questions.md` | Current and retired decisions |
-| `docs/github_setup.md`, `docs/gitlab_setup.md` | Remotes and CI (GitHub primary, GitLab fallback) |
-| `docs/build_decisions.md` | Every build-time choice, newest first |
-
-License: MIT.
+- **Built.** Weekly pipeline J1–J9, five strategies + Q0/controls, evaluation suite, dashboard.
+- **Model set (2026-11-27): API models only for now.** Gateway models disabled in `config/models.yaml` while LiteLLM auth is blocked; study proceeds with `claude-haiku-5.5` and `gpt-6-luna`.
+- **Not yet verified against live services** (`UNVERIFIED` in config and code): gateway JSON mode, seed support, rate limits and real seconds per request; Kronos chunked GPU time; real Anthropic/OpenAI batch endpoints.
 
 ## Design choices
 
@@ -283,6 +247,6 @@ The five study design choices, with value, config key, and reason (they match `c
 - **G3b, median width split** (`eval.h3b`): splitting at each week's median gives two groups of similar size, so neither group's rank IC is much noisier than the other; weeks with a group under 10 stocks are skipped.
 - **P1, skills length tolerance 5%** (`llm.skills_length_tolerance`): keeps the skills files close enough in length that length cannot explain differences between them; the placebo stays within 2% of their mean.
 
-The PLAN4 decisions (`docs/open_questions.md`): everything except LLM calls runs on the desktop (L1); Kronos runs in chunks (K2); a gateway outage fails that model's week (D2); three earlier rules are retired (G6, W1, M1; see the retired table); and the evaluation uses pre-registered main comparisons, intention-to-treat and active-week reporting, residual IC, risk-free-adjusted and daily downside metrics, French factors and small-sample inference (G7 to G12).
+Other build decisions (desktop-only compute L1, Kronos chunking K2, gateway outage D2, eval G7–G12, provisional API budget D3) live in local `docs/` notes.
 
-D3, the paid API budget, is the only provisional decision; see `docs/open_questions.md`. Every other build-time choice is in `docs/build_decisions.md`.
+License: MIT.

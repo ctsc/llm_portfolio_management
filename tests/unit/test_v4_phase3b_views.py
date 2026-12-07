@@ -186,7 +186,7 @@ def test_synthetic_week_metas_and_conf_only_portfolios(
 def test_calibration_script_writes_csv_and_summary(
     data_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    sys.path.insert(0, str(REPO_ROOT / "scripts" / "tools"))
     import calibrate_view_sensitivity as calib
 
     assert (

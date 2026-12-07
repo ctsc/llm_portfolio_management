@@ -1,6 +1,6 @@
 """Fail if anything that looks like an API key or private key is committed.
 
-Usage: python scripts/check_secrets.py [paths...]
+Usage: python scripts/ci/check_secrets.py [paths...]
 """
 
 from __future__ import annotations
@@ -9,11 +9,12 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SKIP_DIRS = {
     ".git",
     ".venv",
     "data",
+    "data_dryrun",
     "__pycache__",
     ".mypy_cache",
     ".ruff_cache",
@@ -21,6 +22,10 @@ SKIP_DIRS = {
     "vendor",
     "htmlcov",
     "portstudy.egg-info",
+    "research",
+    "plans",
+    "archive",
+    "docs",
 }
 SKIP_FILES = {Path(__file__).name, ".env"}  # .env is the designated gitignored keys file
 

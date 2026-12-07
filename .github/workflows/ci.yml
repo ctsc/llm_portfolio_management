@@ -109,10 +109,10 @@ jobs:
           cache: pip
       - run: pip install --upgrade pip
       - run: pip install -e ".[dev]"
-      - run: python scripts/refresh_manifest.py --check
-      - run: python scripts/check_placebo_length.py
-      - run: python scripts/check_banned_words.py
-      - run: python scripts/check_secrets.py
+      - run: python scripts/ci/refresh_manifest.py --check
+      - run: python scripts/ci/check_placebo_length.py
+      - run: python scripts/ci/check_banned_words.py
+      - run: python scripts/ci/check_secrets.py
       - run: >-
           yamllint -c .yamllint .github/workflows/ci.yml .gitlab-ci.yml config/study.yaml
           config/study_test.yaml config/models.yaml config/prompts_manifest.yaml

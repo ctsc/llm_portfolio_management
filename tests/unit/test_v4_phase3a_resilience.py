@@ -389,7 +389,7 @@ def _weekend(root: Path, week: str, kill_at: int = 0) -> int:
 @pytest.mark.slow
 def test_random_kills_equal_an_uninterrupted_run(tmp_path: Path, study_config: StudyConfig) -> None:
     week = study_config.synthetic.first_week
-    world_cmd = [sys.executable, str(REPO_ROOT / "scripts" / "make_synthetic_world.py")]
+    world_cmd = [sys.executable, str(REPO_ROOT / "scripts" / "tools" / "make_synthetic_world.py")]
     roots = {}
     for name in ("clean", "killed"):
         root = tmp_path / name

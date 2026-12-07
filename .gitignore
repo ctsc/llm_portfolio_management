@@ -1,6 +1,15 @@
+# local / non-runtime material
+research/
+plans/
+archive/
+docs/
+manualwork.md
+STUDY_GUIDE.md
+
 .venv/
 /data/
 !/data/.gitkeep
+data_dryrun/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -13,6 +22,3 @@ dist/
 .coverage
 htmlcov/
 vendor/kronos/
-
-# Correspondence stays local (emails with Parag and Andalib)
-research/correspondence.md
